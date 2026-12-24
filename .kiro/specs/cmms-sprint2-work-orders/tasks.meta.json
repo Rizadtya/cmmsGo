@@ -1,0 +1,333 @@
+{
+  "pbtResults": {
+    "1.6 Tulis property test tabel aturan state machine": {
+      "status": "passed",
+      "lastRunTimestamp": 1798036831978
+    }
+  },
+  "executionHistory": {
+    "1.1 Buat tiga migrasi maju-saja dan daftarkan di `migrations.go`": [
+      {
+        "executionId": "8b2feb87-7225-4b58-a470-f5330b618c30",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798033484766
+      },
+      {
+        "executionId": "8b2feb87-7225-4b58-a470-f5330b618c30",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798034143122
+      }
+    ],
+    "1.2 Buat model `WorkOrder` dan `WorkOrderAttachment`": [
+      {
+        "executionId": "8b2feb87-7225-4b58-a470-f5330b618c30",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798034150939
+      },
+      {
+        "executionId": "8b2feb87-7225-4b58-a470-f5330b618c30",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798034417846
+      }
+    ],
+    "1.3 Implementasi state machine murni di `models/work_order.go`": [
+      {
+        "executionId": "8b2feb87-7225-4b58-a470-f5330b618c30",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798034425771
+      },
+      {
+        "executionId": "8b2feb87-7225-4b58-a470-f5330b618c30",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798034829095
+      }
+    ],
+    "1.4 Buat factory `WorkOrder`": [
+      {
+        "executionId": "8b2feb87-7225-4b58-a470-f5330b618c30",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798034829619
+      },
+      {
+        "executionId": "8b2feb87-7225-4b58-a470-f5330b618c30",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798035148685
+      }
+    ],
+    "1. Skema, model, state machine murni, dan factory": [
+      {
+        "executionId": "8b2feb87-7225-4b58-a470-f5330b618c30",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798035149485
+      }
+    ],
+    "1.5 Tulis test skema dan integritas `work_orders`": [
+      {
+        "executionId": "8b2feb87-7225-4b58-a470-f5330b618c30",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798035150084
+      },
+      {
+        "executionId": "8b2feb87-7225-4b58-a470-f5330b618c30",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798035164243
+      }
+    ],
+    "1.6 Tulis property test tabel aturan state machine": [
+      {
+        "executionId": "8b2feb87-7225-4b58-a470-f5330b618c30",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798035165351
+      },
+      {
+        "executionId": "8b2feb87-7225-4b58-a470-f5330b618c30",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798036924104
+      }
+    ],
+    "2.1 Implementasi `NextTicketNumber` dan konstanta audit WO": [
+      {
+        "executionId": "8b2feb87-7225-4b58-a470-f5330b618c30",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798036939335
+      },
+      {
+        "executionId": "8b2feb87-7225-4b58-a470-f5330b618c30",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798037182787
+      }
+    ],
+    "3.1 Buat `policies/work_order.go`": [
+      {
+        "executionId": "8b2feb87-7225-4b58-a470-f5330b618c30",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798036940235
+      },
+      {
+        "executionId": "8b2feb87-7225-4b58-a470-f5330b618c30",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798037183415
+      }
+    ],
+    "2. Ticket_Numberer": [
+      {
+        "executionId": "8b2feb87-7225-4b58-a470-f5330b618c30",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798037184237
+      }
+    ],
+    "3.2 Perluas `Permissions` dan shared props": [
+      {
+        "executionId": "8b2feb87-7225-4b58-a470-f5330b618c30",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798037194366
+      },
+      {
+        "executionId": "8b2feb87-7225-4b58-a470-f5330b618c30",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798037455110
+      }
+    ],
+    "3.3 Perbarui test shared props Sprint 1 untuk tiga flag baru": [
+      {
+        "executionId": "8b2feb87-7225-4b58-a470-f5330b618c30",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798037455667
+      },
+      {
+        "executionId": "8b2feb87-7225-4b58-a470-f5330b618c30",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798037699107
+      }
+    ],
+    "3. Policy, permission, dan shared props": [
+      {
+        "executionId": "8b2feb87-7225-4b58-a470-f5330b618c30",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798037456859
+      }
+    ],
+    "4. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "8b2feb87-7225-4b58-a470-f5330b618c30",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798037700430
+      },
+      {
+        "executionId": "8b2feb87-7225-4b58-a470-f5330b618c30",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798037960411
+      }
+    ],
+    "5.1 Buat event broadcast di `events/work_orders.go`": [
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798038194022
+      },
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798038577633
+      }
+    ],
+    "8.1 Pindahkan escape LIKE ke `support/likes`": [
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798038194621
+      },
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798038578436
+      }
+    ],
+    "5.2 Implementasi `CreateWorkOrder` dan `UpdateWorkOrder`": [
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798038585222
+      },
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798039550671
+      }
+    ],
+    "6.1 Ganti `routes/channels.go` dengan channel work order": [
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798038586591
+      },
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798039552298
+      }
+    ],
+    "6.2 Lengkapi `.env.example` dan meta CSRF": [
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798038588375
+      },
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798039553373
+      }
+    ],
+    "5.3 Implementasi `RecordRejection` dan `AssignWorkOrder`": [
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798039560404
+      },
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798040851533
+      }
+    ],
+    "5.6 Implementasi action lampiran": [
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798039561985
+      },
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798040852911
+      }
+    ],
+    "5.7 Tolak hapus aset/lokasi yang memiliki work order": [
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798039562593
+      },
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798040853843
+      }
+    ],
+    "5.4 Implementasi `TransitionWorkOrder` dengan pengembalian status aset (R1)": [
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798040865689
+      },
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798041338590
+      }
+    ],
+    "5.5 Implementasi `ApplyAssetStatus` (A1)": [
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798041339722
+      },
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798041863586
+      }
+    ],
+    "7. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798041863986
+      },
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798042061102
+      }
+    ],
+    "5. Events dan actions work order": [
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798041864733
+      }
+    ],
+    "8.2 Implementasi `workorders.Index`, `Create`, dan `Store`": [
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798042071762
+      },
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798043978126
+      }
+    ],
+    "8.3 Implementasi `workorders.Show` dan `Update`": [
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798043979001
+      },
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798044959816
+      }
+    ],
+    "8. Handler resource work order": [
+      {
+        "executionId": "1f3b1a9f-2161-43bc-a900-cea58f707379",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798044960410
+      }
+    ]
+  }
+}

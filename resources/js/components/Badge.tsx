@@ -1,0 +1,171 @@
+import type { ReactNode } from 'react';
+import {
+    assetStatusLabels,
+    criticalityLabels,
+    label,
+    locationTypeLabels,
+    priorityLabels,
+    roleLabels,
+    workOrderStatusLabels,
+    workOrderTypeLabels,
+} from '@/lib/labels';
+
+import { cx, type Tone } from '@/components/ui/classes';
+
+// Text is -700/-800 on a -50/-100 fill so every tone stays at or above WCAG AA (4.5:1) for small text.
+const toneClasses: Record<Tone, string> = {
+    gray: 'bg-gray-100 text-gray-700 ring-gray-200',
+    green: 'bg-green-50 text-green-800 ring-green-200',
+    yellow: 'bg-yellow-50 text-yellow-800 ring-yellow-200',
+    orange: 'bg-orange-50 text-orange-800 ring-orange-200',
+    red: 'bg-red-50 text-red-700 ring-red-200',
+    blue: 'bg-blue-50 text-blue-700 ring-blue-200',
+};
+
+const dotClasses: Record<Tone, string> = {
+    gray: 'bg-gray-500',
+    green: 'bg-green-600',
+    yellow: 'bg-yellow-500',
+    orange: 'bg-orange-500',
+    red: 'bg-red-600',
+    blue: 'bg-blue-600',
+};
+
+interface BadgeProps {
+    tone?: Tone;
+    /** Adds a small coloured dot before the text; the text itself still carries the meaning. */
+    dot?: boolean;
+    className?: string;
+    children: ReactNode;
+}
+
+export default function Badge({ tone = 'gray', dot = false, className, children }: BadgeProps) {
+    return (
+        <span
+            className={cx(
+                'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset',
+                toneClasses[tone],
+                className,
+            )}
+        >
+            {dot && <span aria-hidden="true" className={cx('size-1.5 shrink-0 rounded-full', dotClasses[tone])} />}
+            {children}
+        </span>
+    );
+}
+
+interface DotProps {
+    dot?: boolean;
+}
+
+const statusTones: Record<string, Tone> = {
+    operational: 'green',
+    maintenance: 'yellow',
+    down: 'red',
+    retired: 'gray',
+};
+
+const criticalityTones: Record<string, Tone> = {
+    low: 'gray',
+    medium: 'blue',
+    high: 'orange',
+    critical: 'red',
+};
+
+const roleTones: Record<string, Tone> = {
+    admin: 'blue',
+    technician: 'green',
+    requester: 'gray',
+};
+
+export function StatusBadge({ status, dot }: { status: string } & DotProps) {
+    return (
+        <Badge dot={dot} tone={statusTones[status] ?? 'gray'}>
+            {label(assetStatusLabels, status)}
+        </Badge>
+    );
+}
+
+export function CriticalityBadge({ criticality, dot }: { criticality: string } & DotProps) {
+    return (
+        <Badge dot={dot} tone={criticalityTones[criticality] ?? 'gray'}>
+            {label(criticalityLabels, criticality)}
+        </Badge>
+    );
+}
+
+export function RoleBadge({ role, dot }: { role: string } & DotProps) {
+    return (
+        <Badge dot={dot} tone={roleTones[role] ?? 'gray'}>
+            {label(roleLabels, role)}
+        </Badge>
+    );
+}
+
+const locationTypeTones: Record<string, Tone> = {
+    building: 'blue',
+    floor: 'green',
+    area: 'gray',
+};
+
+export function LocationTypeBadge({ type, dot }: { type: string } & DotProps) {
+    return (
+        <Badge dot={dot} tone={locationTypeTones[type] ?? 'gray'}>
+            {label(locationTypeLabels, type)}
+        </Badge>
+    );
+}
+
+export function ActiveBadge({ active, dot }: { active: boolean } & DotProps) {
+    return (
+        <Badge dot={dot} tone={active ? 'green' : 'gray'}>
+            {active ? 'Aktif' : 'Nonaktif'}
+        </Badge>
+    );
+}
+
+const workOrderStatusTones: Record<string, Tone> = {
+    open: 'blue',
+    assigned: 'gray',
+    in_progress: 'yellow',
+    on_hold: 'orange',
+    completed: 'green',
+    cancelled: 'gray',
+};
+
+const priorityTones: Record<string, Tone> = {
+    low: 'gray',
+    medium: 'blue',
+    high: 'orange',
+    urgent: 'red',
+};
+
+const workOrderTypeTones: Record<string, Tone> = {
+    corrective: 'orange',
+    preventive: 'blue',
+    inspection: 'gray',
+};
+
+export function WorkOrderStatusBadge({ status, dot }: { status: string } & DotProps) {
+    return (
+        <Badge dot={dot} tone={workOrderStatusTones[status] ?? 'gray'}>
+            {label(workOrderStatusLabels, status)}
+        </Badge>
+    );
+}
+
+export function PriorityBadge({ priority, dot }: { priority: string } & DotProps) {
+    return (
+        <Badge dot={dot} tone={priorityTones[priority] ?? 'gray'}>
+            {label(priorityLabels, priority)}
+        </Badge>
+    );
+}
+
+export function WorkOrderTypeBadge({ type, dot }: { type: string } & DotProps) {
+    return (
+        <Badge dot={dot} tone={workOrderTypeTones[type] ?? 'gray'}>
+            {label(workOrderTypeLabels, type)}
+        </Badge>
+    );
+}

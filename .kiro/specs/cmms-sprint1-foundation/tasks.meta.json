@@ -1,0 +1,197 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "9.1 Implementasi `telemetry.UserSpan` dan konfigurasi OTEL": [
+      {
+        "executionId": "8ff8ed64-ba71-433f-9f4d-c20bf6749d21",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1797935120359
+      },
+      {
+        "executionId": "8ff8ed64-ba71-433f-9f4d-c20bf6749d21",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1797936288450
+      },
+      {
+        "executionId": "d0478d12-4372-4df4-9a6d-76aafa7f5b9b",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798011776046
+      }
+    ],
+    "9.2 Tulis test telemetri": [
+      {
+        "executionId": "8ff8ed64-ba71-433f-9f4d-c20bf6749d21",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1797936289312
+      },
+      {
+        "executionId": "d0478d12-4372-4df4-9a6d-76aafa7f5b9b",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798011776647
+      },
+      {
+        "executionId": "d0478d12-4372-4df4-9a6d-76aafa7f5b9b",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798012590487
+      }
+    ],
+    "9. Telemetri": [
+      {
+        "executionId": "8ff8ed64-ba71-433f-9f4d-c20bf6749d21",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1797936291317
+      }
+    ],
+    "10.1 Tipe dan label": [
+      {
+        "executionId": "d0478d12-4372-4df4-9a6d-76aafa7f5b9b",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798012591610
+      },
+      {
+        "executionId": "d0478d12-4372-4df4-9a6d-76aafa7f5b9b",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798013412692
+      }
+    ],
+    "10.2 Layout dan komponen bersama": [
+      {
+        "executionId": "d0478d12-4372-4df4-9a6d-76aafa7f5b9b",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798013413445
+      },
+      {
+        "executionId": "d0478d12-4372-4df4-9a6d-76aafa7f5b9b",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798013772376
+      }
+    ],
+    "10.3 Halaman `Error`, `Auth/Login`, dan `Dashboard`": [
+      {
+        "executionId": "d0478d12-4372-4df4-9a6d-76aafa7f5b9b",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798013773179
+      },
+      {
+        "executionId": "d0478d12-4372-4df4-9a6d-76aafa7f5b9b",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798014081347
+      }
+    ],
+    "10.4 Halaman pengguna": [
+      {
+        "executionId": "d0478d12-4372-4df4-9a6d-76aafa7f5b9b",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798014082308
+      },
+      {
+        "executionId": "d0478d12-4372-4df4-9a6d-76aafa7f5b9b",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798014391205
+      }
+    ],
+    "10.5 Halaman lokasi": [
+      {
+        "executionId": "d0478d12-4372-4df4-9a6d-76aafa7f5b9b",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798014391990
+      },
+      {
+        "executionId": "d0478d12-4372-4df4-9a6d-76aafa7f5b9b",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798014762406
+      }
+    ],
+    "10.6 Halaman aset": [
+      {
+        "executionId": "d0478d12-4372-4df4-9a6d-76aafa7f5b9b",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798014763255
+      },
+      {
+        "executionId": "d0478d12-4372-4df4-9a6d-76aafa7f5b9b",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798016182558
+      }
+    ],
+    "11.1 Ganti seeder bawaan dengan seeder `cmms`": [
+      {
+        "executionId": "d0478d12-4372-4df4-9a6d-76aafa7f5b9b",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798016183005
+      },
+      {
+        "executionId": "d0478d12-4372-4df4-9a6d-76aafa7f5b9b",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798017101544
+      }
+    ],
+    "10. Frontend: shell dan halaman": [
+      {
+        "executionId": "d0478d12-4372-4df4-9a6d-76aafa7f5b9b",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798016183453
+      }
+    ],
+    "11.2 Tulis test seeder": [
+      {
+        "executionId": "d0478d12-4372-4df4-9a6d-76aafa7f5b9b",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798017102118
+      },
+      {
+        "executionId": "d0478d12-4372-4df4-9a6d-76aafa7f5b9b",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798017483668
+      }
+    ],
+    "11. Seeder": [
+      {
+        "executionId": "d0478d12-4372-4df4-9a6d-76aafa7f5b9b",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798017103536
+      }
+    ],
+    "12.1 Hapus kode starter": [
+      {
+        "executionId": "d0478d12-4372-4df4-9a6d-76aafa7f5b9b",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798017483154
+      },
+      {
+        "executionId": "d0478d12-4372-4df4-9a6d-76aafa7f5b9b",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798017767734
+      }
+    ],
+    "13. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "d0478d12-4372-4df4-9a6d-76aafa7f5b9b",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798017766879
+      },
+      {
+        "executionId": "d0478d12-4372-4df4-9a6d-76aafa7f5b9b",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798018299762
+      },
+      {
+        "executionId": "1183e342-6b36-428e-931d-89af1a0c701e",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798018931917
+      },
+      {
+        "executionId": "1183e342-6b36-428e-931d-89af1a0c701e",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798019819606
+      }
+    ],
+    "12. Pembersihan starter": [
+      {
+        "executionId": "d0478d12-4372-4df4-9a6d-76aafa7f5b9b",
+        "chatSessionId": "sess_b08e51d7-5159-4a3b-9766-998b52c7391b",
+        "timestamp": 1798017768455
+      }
+    ]
+  }
+}
