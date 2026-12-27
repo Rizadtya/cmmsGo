@@ -4,9 +4,11 @@ import (
 	"context"
 	"errors"
 
+	"go.laravel.com/auth"
 	"go.laravel.com/db"
 	"go.laravel.com/hash"
 	"go.laravel.com/model"
+	"go.laravel.com/web"
 
 	"app/models"
 )
@@ -171,6 +173,20 @@ func DeleteUser(ctx context.Context, target *models.User) error {
 		}
 
 		return RecordActivity(ctx, ActionDeleted, EntityUser, current.ID, models.Diff(current.Audit(), nil))
+	})
+}
+
+// ChangeOwnPassword stores the signed-in user's new password through the
+// session guard, which signs out their other devices, and logs the change
+// without any password value.
+func ChangeOwnPassword(r *web.Request, password string) error {
+	return db.Transaction(r, func(ctx context.Context) error {
+		if err := auth.UpdatePassword(r.WithContext(ctx), password); err != nil {
+			return err
+		}
+
+		return RecordActivity(ctx, ActionUpdated, EntityUser, models.CurrentUser(ctx).ID,
+			map[string]models.FieldChange{"password": {Old: redacted, New: redacted}})
 	})
 }
 

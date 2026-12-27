@@ -8,6 +8,9 @@ import (
 	"app/models"
 )
 
+// ChangeOwnPassword lets every signed-in user change their own password.
+func ChangeOwnPassword() auth.Ability[models.User] { return anyRole }
+
 func ViewAnyUser() auth.Ability[models.User] { return adminOnly }
 
 func CreateUser() auth.Ability[models.User] { return adminOnly }

@@ -32,6 +32,8 @@ var protectedRoutes = []protectedRoute{
 	{"GET", "/"},
 	{"GET", "/dashboard"},
 	{"POST", "/logout"},
+	{"GET", "/password"},
+	{"PUT", "/password"},
 	{"GET", "/users"},
 	{"GET", "/users/create"},
 	{"POST", "/users"},
@@ -107,7 +109,7 @@ func TestPropertyGuestsNeverReachProtectedRoutes(t *testing.T) {
 
 	queries := []string{"", "?page=2", "?q=%25", "?status=foo", "?ref=" + url.QueryEscape(user.Email)}
 
-	for i := range 60 {
+	for i := range 2*len(protectedRoutes) + 16 {
 		// The first cases cover every route in both modes, the rest are random.
 		route := protectedRoutes[i%len(protectedRoutes)]
 		asJSON := i/len(protectedRoutes)%2 == 1

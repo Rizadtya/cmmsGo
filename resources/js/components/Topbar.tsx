@@ -3,6 +3,7 @@ import { type RefObject, useState } from 'react';
 import Button from '@/components/ui/Button';
 import { cx, focusRing, iconButtonClass } from '@/components/ui/classes';
 import Icon from '@/components/ui/Icon';
+import LinkButton from '@/components/ui/LinkButton';
 import { label, roleLabels } from '@/lib/labels';
 
 interface Props {
@@ -47,6 +48,15 @@ export default function Topbar({ menuOpen, onMenuClick, menuButtonRef }: Props) 
                         <p className="truncate text-xs text-gray-600">{label(roleLabels, user.role)}</p>
                     </div>
                 )}
+                <LinkButton
+                    href="/password"
+                    variant="secondary"
+                    size="sm"
+                    leadingIcon={<Icon name="lock" size="sm" />}
+                    className="shrink-0 max-sm:min-h-11 max-sm:min-w-11 max-sm:px-0"
+                >
+                    <span className="max-sm:sr-only">Ganti kata sandi</span>
+                </LinkButton>
                 <Button
                     variant="secondary"
                     size="sm"

@@ -14,6 +14,7 @@ import (
 	"app/handlers/locations"
 	"app/handlers/maintenancescheduleactivations"
 	"app/handlers/maintenanceschedules"
+	"app/handlers/passwords"
 	"app/handlers/reports"
 	"app/handlers/sessions"
 	"app/handlers/spareparts"
@@ -38,6 +39,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/", func(*web.Request) *web.Response { return web.RedirectRoute("dashboard") })
 		route.Post("/logout", sessions.Destroy).Name("logout")
 		route.Get("/dashboard", dashboard.Show).Name("dashboard")
+		route.Get("/password", passwords.Edit).Name("password.edit")
+		route.Put("/password", passwords.Update).Name("password.update")
 
 		route.Resource("users", routing.Resource{
 			Index: users.Index, Create: users.Create, Store: users.Store,

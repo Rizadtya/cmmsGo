@@ -70,6 +70,12 @@ const paths = {
     trash: <path d="M4 7h16M10 4h4M6 7l1 13h10l1-13M10 11v6M14 11v6" />,
     power: <path d="M12 3v9M7.5 6.5a7 7 0 1 0 9 0" />,
     inbox: <path d="M4 13l2.5-8h11l2.5 8v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 13h4.5l1.5 3h4l1.5-3H20" />,
+    lock: (
+        <>
+            <rect x="5" y="11" width="14" height="9.5" rx="2" />
+            <path d="M8 11V7.5a4 4 0 0 1 8 0V11" />
+        </>
+    ),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof paths;

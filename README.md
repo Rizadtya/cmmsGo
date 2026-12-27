@@ -16,7 +16,7 @@ Masalah yang diselesaikan:
 - **Aset dan lokasi:** data aset beserta foto dan daftar work order-nya, serta lokasi bertingkat (gedung, lantai, area).
 - **Suku cadang:** stok, batas stok minimum, dan pemakaian per work order.
 - **Laporan:** filter tanggal, lokasi, dan jenis, waktu perbaikan rata-rata (MTTR), serta ekspor CSV.
-- **Pengguna:** tambah, ubah, dan nonaktifkan akun.
+- **Pengguna:** tambah, ubah, dan nonaktifkan akun. Setiap pengguna bisa mengganti kata sandinya sendiri.
 - **Keamanan:** hak akses diperiksa di server, percobaan login dibatasi 5 kali per menit, dan perubahan penting dicatat.
 
 ### Status work order
@@ -207,7 +207,7 @@ go test ./tests/feature -run Login
 
 Aplikasi ini belum siap dipakai di lingkungan produksi.
 
-- Belum ada lupa atau reset password, dan user belum bisa mengganti password sendiri. Admin yang menggantinya.
+- Belum ada lupa atau reset password. Kalau pengguna lupa, Admin yang menggantinya.
 - Belum ada notifikasi email atau WhatsApp.
 - Belum ada ekspor PDF atau Excel, dan belum ada grafik. Ekspor hanya CSV.
 - Zona waktu tetap WIB (Asia/Jakarta).
