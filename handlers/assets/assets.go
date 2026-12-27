@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/date"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
+	"go.laravel.com/pagination"
 	"go.laravel.com/storage"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
@@ -22,7 +23,10 @@ import (
 	"app/support/notify"
 )
 
-const perPage = 15
+const (
+	perPage           = 15
+	workOrdersPerPage = 10
+)
 
 var (
 	statuses = []models.AssetStatus{
@@ -206,10 +210,27 @@ type ActivityRow struct {
 	User      *ActivityUser                 `json:"user"`
 }
 
+// WorkOrderItem is one work order in an asset's history.
+type WorkOrderItem struct {
+	ID           int64                  `json:"id"`
+	TicketNumber string                 `json:"ticket_number"`
+	Title        string                 `json:"title"`
+	Status       models.WorkOrderStatus `json:"status"`
+	CreatedAt    time.Time              `json:"created_at"`
+}
+
+func toWorkOrderItem(wo models.WorkOrder) WorkOrderItem {
+	return WorkOrderItem{
+		ID: wo.ID, TicketNumber: wo.TicketNumber, Title: wo.Title,
+		Status: wo.Status, CreatedAt: wo.CreatedAt,
+	}
+}
+
 type ShowPage struct {
-	Asset        AssetDetail     `json:"asset"`
-	LocationPath []LocationCrumb `json:"location_path"`
-	Activity     *inertia.Prop   `json:"activity,omitzero"`
+	Asset        AssetDetail                          `json:"asset"`
+	LocationPath []LocationCrumb                      `json:"location_path"`
+	WorkOrders   *pagination.Paginator[WorkOrderItem] `json:"work_orders"`
+	Activity     *inertia.Prop                        `json:"activity,omitzero"`
 }
 
 func (ShowPage) Component() string { return "Assets/Show" }
@@ -301,12 +322,18 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	history, err := workOrderHistory(r, asset.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	page := ShowPage{
 		Asset: AssetDetail{
 			ID: asset.ID, AssetCode: asset.AssetCode, Name: asset.Name, Category: asset.Category,
 			Status: asset.Status, Criticality: asset.Criticality, HasPhoto: asset.PhotoPath != nil,
 		},
 		LocationPath: LocationPath(locations, asset.LocationID),
+		WorkOrders:   history,
 	}
 
 	if ok, _ := auth.Can(r, policies.ViewAssetDetails(&asset)); ok {
@@ -435,6 +462,26 @@ func Destroy(r *web.Request) *web.Response {
 
 	notify.Success(r, "Aset berhasil dihapus.")
 	return web.RedirectRoute("assets.index")
+}
+
+// workOrderHistory pages through the asset's work orders that the current user
+// may list, newest first. A page number past the end shows the last page.
+func workOrderHistory(r *web.Request, assetID int64) (*pagination.Paginator[WorkOrderItem], error) {
+	query := policies.ScopeWorkOrders(models.CurrentUser(r), model.Query[models.WorkOrder]()).
+		WhereEq("asset_id", assetID).
+		OrderByDesc("created_at").OrderByDesc("id")
+	pg := r.Page(workOrdersPerPage)
+	page, err := query.Paginate(r, pg)
+	if err != nil {
+		return nil, err
+	}
+	if last := page.LastPage(); pg.Number > last {
+		pg.Number = last
+		if page, err = query.Paginate(r, pg); err != nil {
+			return nil, err
+		}
+	}
+	return page.Map(toWorkOrderItem).WithQueryString(), nil
 }
 
 // storePhoto saves the upload under a random server-generated name. It returns

@@ -245,16 +245,9 @@ func Index(r *web.Request) *web.Response {
 }
 
 // VisibleTo is exported for the dashboard and reports, which scope rows the same way.
-// It is the single place that scopes rows per role (Property 4).
+// The rule itself is policies.ScopeWorkOrders.
 func VisibleTo(u *models.User, q *model.Builder[models.WorkOrder]) *model.Builder[models.WorkOrder] {
-	switch u.Role {
-	case models.RoleAdmin:
-		return q
-	case models.RoleTechnician:
-		return q.WhereEq("assigned_to", u.ID)
-	default:
-		return q.WhereEq("requester_id", u.ID)
-	}
+	return policies.ScopeWorkOrders(u, q)
 }
 
 // ListChannel is exported for the dashboard and reports, which reload on the same events.

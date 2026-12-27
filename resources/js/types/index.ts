@@ -228,6 +228,15 @@ export interface AssetDetail {
     notes?: string;
 }
 
+/** One row of the work order history on the asset page, already scoped to the user. */
+export interface AssetWorkOrder {
+    id: number;
+    ticket_number: string;
+    title: string;
+    status: WorkOrderStatus;
+    created_at: string;
+}
+
 export interface AssetFilters {
     q: string;
     status: AssetStatus | '';

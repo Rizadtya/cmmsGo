@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/model"
 
 	"app/models"
 )
@@ -18,6 +19,20 @@ func isAssignee(u *models.User, wo *models.WorkOrder) bool {
 
 func isOwner(u *models.User, wo *models.WorkOrder) bool {
 	return u.Role == models.RoleRequester && wo.RequesterID == u.ID
+}
+
+// ScopeWorkOrders limits q to the work orders u may list: all of them for an
+// admin, the assigned ones for a technician, and their own reports for anyone
+// else. It is the single place that scopes rows per role (Property 4).
+func ScopeWorkOrders(u *models.User, q *model.Builder[models.WorkOrder]) *model.Builder[models.WorkOrder] {
+	switch u.Role {
+	case models.RoleAdmin:
+		return q
+	case models.RoleTechnician:
+		return q.WhereEq("assigned_to", u.ID)
+	default:
+		return q.WhereEq("requester_id", u.ID)
+	}
 }
 
 func ViewAnyWorkOrder() auth.Ability[models.User] { return anyRole }

@@ -13,7 +13,7 @@ Masalah yang diselesaikan:
 - **Dashboard** sesuai peran: ringkasan work order, daftar pekerjaan, status aset, dan aset paling sering rusak.
 - **Work order:** buat laporan dengan foto, tugaskan teknisi, ubah status, catat hasil perbaikan, pencarian dan filter, serta riwayat perubahan.
 - **Preventive maintenance:** jadwal harian, mingguan, bulanan, tahunan, atau tiap sekian hari, lengkap dengan checklist.
-- **Aset dan lokasi:** data aset beserta foto, serta lokasi bertingkat (gedung, lantai, area).
+- **Aset dan lokasi:** data aset beserta foto dan daftar work order-nya, serta lokasi bertingkat (gedung, lantai, area).
 - **Suku cadang:** stok, batas stok minimum, dan pemakaian per work order.
 - **Laporan:** filter tanggal, lokasi, dan jenis, waktu perbaikan rata-rata (MTTR), serta ekspor CSV.
 - **Pengguna:** tambah, ubah, dan nonaktifkan akun.
@@ -213,7 +213,6 @@ Aplikasi ini belum siap dipakai di lingkungan produksi.
 - Zona waktu tetap WIB (Asia/Jakarta).
 - Belum ada laporan kepatuhan PM, downtime, MTBF, atau biaya perawatan.
 - Riwayat aktivitas hanya tampil di halaman work order, aset, dan jadwal PM. Belum ada halaman log tersendiri.
-- Halaman aset belum menampilkan daftar work order aset tersebut.
 - Belum ada konfigurasi deployment, perintah membuat admin pertama, atau panduan backup.
 - Framework masih beta, sehingga versi berikutnya bisa mengubah cara pakainya.
 - `LICENSE.md` masih bawaan starter Laravel. Lisensi aplikasi ini belum ditentukan.

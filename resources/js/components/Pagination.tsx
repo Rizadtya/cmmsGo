@@ -16,7 +16,13 @@ function linkLabel(link: PaginationLink): string {
 const base =
     'inline-flex min-h-10 min-w-10 items-center justify-center rounded-md border px-3 text-sm font-medium tabular-nums';
 
-export default function Pagination({ paginator }: { paginator: Paginated<unknown> }) {
+interface Props {
+    paginator: Paginated<unknown>;
+    /** Keeps the scroll position, for a list further down a page. */
+    preserveScroll?: boolean;
+}
+
+export default function Pagination({ paginator, preserveScroll = false }: Props) {
     if (paginator.last_page <= 1) {
         return null;
     }
@@ -47,6 +53,7 @@ export default function Pagination({ paginator }: { paginator: Paginated<unknown
                         <li key={index}>
                             <Link
                                 href={link.url}
+                                preserveScroll={preserveScroll}
                                 aria-current={link.active ? 'page' : undefined}
                                 className={cx(
                                     base,

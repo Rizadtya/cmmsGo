@@ -1,7 +1,8 @@
 import { Deferred, Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
-import { CriticalityBadge, StatusBadge } from '@/components/Badge';
+import { CriticalityBadge, StatusBadge, WorkOrderStatusBadge } from '@/components/Badge';
 import ConfirmDialog from '@/components/ConfirmDialog';
+import Pagination from '@/components/Pagination';
 import Alert from '@/components/ui/Alert';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
@@ -12,7 +13,7 @@ import Icon from '@/components/ui/Icon';
 import LinkButton from '@/components/ui/LinkButton';
 import PageHeader from '@/components/ui/PageHeader';
 import { SkeletonText } from '@/components/ui/Skeleton';
-import { EMPTY, formatDateLong, formatDateTime } from '@/lib/format';
+import { EMPTY, formatDate, formatDateLong, formatDateTime } from '@/lib/format';
 import {
     activityActionLabels,
     assetCategoryLabels,
@@ -21,12 +22,22 @@ import {
     criticalityLabels,
     label,
 } from '@/lib/labels';
-import type { ActivityRow, AssetDetail, FieldChange, LocationCrumb } from '@/types';
+import type {
+    ActivityRow,
+    AssetDetail,
+    AssetWorkOrder,
+    FieldChange,
+    LocationCrumb,
+    Paginated,
+    Permissions,
+} from '@/types';
 
 interface Props {
     asset: AssetDetail;
     /** From the top-level location down to the asset's own location. */
     location_path: LocationCrumb[];
+    /** Only the work orders the signed-in user may list. */
+    work_orders: Paginated<AssetWorkOrder>;
     /** Deferred, and never sent to users who may not view asset details. */
     activity?: ActivityRow[];
 }
@@ -75,7 +86,17 @@ function optionalDate(value: string | undefined): string | undefined {
     return value ? formatDateLong(value) : undefined;
 }
 
-export default function Show({ asset, location_path, activity }: Props) {
+// Says whose work orders the list holds; the server decides which rows each role gets.
+function workOrderScope(can: Permissions): string {
+    if (can.manage_work_orders) {
+        return 'Semua work order untuk aset ini.';
+    }
+    return can.view_schedules
+        ? 'Work order aset ini yang ditugaskan kepada Anda.'
+        : 'Laporan yang Anda buat untuk aset ini.';
+}
+
+export default function Show({ asset, location_path, work_orders, activity }: Props) {
     const { can } = usePage().props.auth;
     const [confirming, setConfirming] = useState(false);
     const [processing, setProcessing] = useState(false);
@@ -212,6 +233,15 @@ export default function Show({ asset, location_path, activity }: Props) {
                 </Card>
             </div>
 
+            <Card title="Work order" description={workOrderScope(can)} padding="none" className="mt-6">
+                <WorkOrderHistory rows={work_orders.data} />
+                {work_orders.last_page > 1 && (
+                    <div className="border-t border-gray-200 p-4">
+                        <Pagination paginator={work_orders} preserveScroll />
+                    </div>
+                )}
+            </Card>
+
             {can.view_asset_details && (
                 <Card title="Riwayat aktivitas" className="mt-6">
                     <Deferred
@@ -238,6 +268,79 @@ export default function Show({ asset, location_path, activity }: Props) {
                 onConfirm={confirmDelete}
                 onCancel={() => setConfirming(false)}
             />
+        </>
+    );
+}
+
+function WorkOrderHistory({ rows }: { rows: AssetWorkOrder[] }) {
+    if (rows.length === 0) {
+        return <EmptyState icon="wrench" title="Belum ada work order." className="py-6" />;
+    }
+    return (
+        <>
+            <div className="hidden overflow-x-auto md:block">
+                <table className="min-w-full divide-y divide-gray-200 text-left text-sm">
+                    <caption className="sr-only">Work order aset ini</caption>
+                    <thead className="bg-gray-50 text-xs font-semibold tracking-wide text-gray-600 uppercase">
+                        <tr>
+                            <th scope="col" className="px-4 py-3">
+                                Nomor
+                            </th>
+                            <th scope="col" className="px-4 py-3">
+                                Judul
+                            </th>
+                            <th scope="col" className="px-4 py-3">
+                                Status
+                            </th>
+                            <th scope="col" className="px-4 py-3">
+                                Dibuat
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200">
+                        {rows.map((row) => (
+                            <tr key={row.id} className="hover:bg-gray-50">
+                                <td className="px-4 py-3 whitespace-nowrap">
+                                    <Link
+                                        href={`/work-orders/${row.id}`}
+                                        className={cx(linkClass, 'font-mono tabular-nums')}
+                                    >
+                                        {row.ticket_number}
+                                    </Link>
+                                </td>
+                                <td className="px-4 py-3 break-words text-gray-900">{row.title}</td>
+                                <td className="px-4 py-3">
+                                    <WorkOrderStatusBadge status={row.status} />
+                                </td>
+                                <td className="px-4 py-3 whitespace-nowrap text-gray-700 tabular-nums">
+                                    {formatDate(row.created_at)}
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+
+            <ul className="divide-y divide-gray-200 md:hidden">
+                {rows.map((row) => (
+                    <li key={row.id} className="p-4">
+                        <Link
+                            href={`/work-orders/${row.id}`}
+                            className={cx(
+                                linkClass,
+                                'inline-flex min-h-11 items-center font-mono text-sm tabular-nums',
+                            )}
+                        >
+                            {row.ticket_number}
+                        </Link>
+                        <p className="text-sm font-medium break-words text-gray-900">{row.title}</p>
+                        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-gray-600">
+                            <WorkOrderStatusBadge status={row.status} />
+                            <span className="tabular-nums">{formatDate(row.created_at)}</span>
+                        </div>
+                    </li>
+                ))}
+            </ul>
         </>
     );
 }
