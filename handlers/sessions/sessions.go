@@ -37,10 +37,11 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	limit := rate.PerMinute(5)
 	key := "login:" + form.Email + "|" + r.IP()
 
-	if _, err := rate.Check(r, key, limit); err != nil {
+	// Count the attempt before checking the password: counting only after a
+	// failure lets parallel requests all pass the limit first.
+	if _, err := rate.Attempt(r, key, rate.PerMinute(5)); err != nil {
 		if tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok {
 			return web.Fail(tooMany.On("email", "Terlalu banyak percobaan. Coba lagi beberapa saat."))
 		}
@@ -53,8 +54,6 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if user == nil {
-		_ = rate.Hit(r, key, limit)
-
 		return web.Invalid("email", "Email atau kata sandi salah.")
 	}
 	if !user.IsActive {
