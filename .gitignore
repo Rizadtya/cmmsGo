@@ -19,3 +19,8 @@
 /storage/framework/air
 /storage/framework/air-queue
 Thumbs.db
+
+# Database dumps hold real data. Schema dumps are source: the binary embeds them.
+*.sql
+*.dump
+!/database/schema/*.sql
