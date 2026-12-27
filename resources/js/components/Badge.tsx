@@ -156,6 +156,11 @@ const workOrderTypeTones: Record<string, Tone> = {
     inspection: 'gray',
 };
 
+/** Solid fill for charts, in the same colour as the status badge. */
+export function workOrderStatusFill(status: string): string {
+    return dotClasses[workOrderStatusTones[status] ?? 'gray'];
+}
+
 export function WorkOrderStatusBadge({ status, dot }: { status: string } & DotProps) {
     return (
         <Badge dot={dot} tone={workOrderStatusTones[status] ?? 'gray'}>

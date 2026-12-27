@@ -1,6 +1,11 @@
 import { Deferred, Head, Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
-import Badge, { PriorityBadge, WorkOrderStatusBadge, WorkOrderTypeBadge } from '@/components/Badge';
+import Badge, {
+    PriorityBadge,
+    WorkOrderStatusBadge,
+    WorkOrderTypeBadge,
+    workOrderStatusFill,
+} from '@/components/Badge';
 import Pagination from '@/components/Pagination';
 import ReportFilters, { queryString } from '@/components/reports/ReportFilters';
 import TableWrapper from '@/components/TableWrapper';
@@ -94,7 +99,17 @@ function Summary({ summary }: { summary: ReportSummary }) {
 }
 
 /** A labelled count with a proportional bar; the bar is decoration, the number and share stay readable as text. */
-function Bar({ label, count, total }: { label: ReactNode; count: number; total: number }) {
+function Bar({
+    label,
+    count,
+    total,
+    fill = 'bg-gray-700',
+}: {
+    label: ReactNode;
+    count: number;
+    total: number;
+    fill?: string;
+}) {
     const share = total > 0 ? Math.round((count / total) * 100) : 0;
     return (
         <div className="flex flex-col gap-1.5 py-2">
@@ -106,7 +121,7 @@ function Bar({ label, count, total }: { label: ReactNode; count: number; total: 
                 </dd>
             </div>
             <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-gray-100">
-                <div className="h-full rounded-full bg-gray-700" style={{ width: `${share}%` }} />
+                <div className={cx('h-full rounded-full', fill)} style={{ width: `${share}%` }} />
             </div>
         </div>
     );
@@ -123,6 +138,7 @@ function Breakdown({ summary }: { summary: ReportSummary }) {
                             label={<WorkOrderStatusBadge status={status} />}
                             count={summary.by_status[status] ?? 0}
                             total={summary.total}
+                            fill={workOrderStatusFill(status)}
                         />
                     ))}
                 </dl>

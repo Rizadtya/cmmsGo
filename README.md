@@ -15,7 +15,7 @@ Masalah yang diselesaikan:
 - **Preventive maintenance:** jadwal harian, mingguan, bulanan, tahunan, atau tiap sekian hari, lengkap dengan checklist.
 - **Aset dan lokasi:** data aset beserta foto dan daftar work order-nya, serta lokasi bertingkat (gedung, lantai, area).
 - **Suku cadang:** stok, batas stok minimum, dan pemakaian per work order.
-- **Laporan:** filter tanggal, lokasi, dan jenis, waktu perbaikan rata-rata (MTTR), serta ekspor CSV.
+- **Laporan:** filter tanggal, lokasi, dan jenis, grafik batang per status dan per jenis, waktu perbaikan rata-rata (MTTR), serta ekspor CSV.
 - **Pengguna:** tambah, ubah, dan nonaktifkan akun. Setiap pengguna bisa mengganti kata sandinya sendiri.
 - **Keamanan:** hak akses diperiksa di server, percobaan login dibatasi 5 kali per menit, dan perubahan penting dicatat.
 
@@ -209,7 +209,7 @@ Aplikasi ini belum siap dipakai di lingkungan produksi.
 
 - Belum ada lupa atau reset password. Kalau pengguna lupa, Admin yang menggantinya.
 - Belum ada notifikasi email atau WhatsApp.
-- Belum ada ekspor PDF atau Excel, dan belum ada grafik. Ekspor hanya CSV.
+- Belum ada ekspor PDF atau Excel. Ekspor hanya CSV.
 - Zona waktu tetap WIB (Asia/Jakarta).
 - Belum ada laporan kepatuhan PM, downtime, MTBF, atau biaya perawatan.
 - Riwayat aktivitas hanya tampil di halaman work order, aset, dan jadwal PM. Belum ada halaman log tersendiri.
