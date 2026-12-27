@@ -13,7 +13,8 @@ export default defineConfig({
         printWidth: 120,
         tabWidth: 4,
         singleQuote: true,
-        ignorePatterns: ['**/*.md', 'resources/views/**'],
+        // .kiro holds metadata that the IDE rewrites with its own indentation.
+        ignorePatterns: ['**/*.md', 'resources/views/**', '.kiro/**'],
     },
     plugins: lazyPlugins(() => [
         laravel({

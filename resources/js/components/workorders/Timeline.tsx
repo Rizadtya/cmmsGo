@@ -74,7 +74,7 @@ function formatValue(field: string, value: unknown, technicians: UserRef[]): str
             return isObject(value) && typeof value.kind === 'string' ? label(attachmentKindLabels, value.kind) : text;
         case 'spare_part':
             return isObject(value) && typeof value.name === 'string'
-                ? `${value.name} × ${String(value.quantity)} ${String(value.unit ?? '')}`.trim()
+                ? `${value.name} × ${String(value.quantity)} ${typeof value.unit === 'string' ? value.unit : ''}`.trim()
                 : text;
         default:
             return text;
