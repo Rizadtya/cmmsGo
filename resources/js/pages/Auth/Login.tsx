@@ -78,7 +78,7 @@ export default function Login() {
                 />
 
                 <Button type="submit" loading={processing} className="mt-2 w-full">
-                    {processing ? 'Memproses…' : 'Masuk'}
+                    Masuk
                 </Button>
             </form>
         </>

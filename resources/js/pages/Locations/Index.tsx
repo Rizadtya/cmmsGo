@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { LocationTypeBadge } from '@/components/Badge';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import TableWrapper from '@/components/TableWrapper';
-import { cx, focusRing } from '@/components/ui/classes';
+import { cx, focusRing, rowActionClass } from '@/components/ui/classes';
 import EmptyState from '@/components/ui/EmptyState';
 import Icon from '@/components/ui/Icon';
 import LinkButton from '@/components/ui/LinkButton';
@@ -15,14 +15,6 @@ import type { Location } from '@/types';
 interface Props {
     locations: Location[];
 }
-
-// Text-only row actions: 44px tall on touch screens, 36px in the desktop table.
-const actionBase = cx(
-    'inline-flex min-h-11 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 md:min-h-9',
-    focusRing,
-);
-const editAction = cx(actionBase, 'text-gray-700 hover:bg-gray-100 hover:text-gray-900');
-const deleteAction = cx(actionBase, 'text-red-700 hover:bg-red-50 hover:text-red-800');
 
 const linkClass = cx('rounded-sm font-medium break-words text-gray-900 hover:underline', focusRing);
 
@@ -52,7 +44,7 @@ export default function Index({ locations }: Props) {
                 <Link
                     href={`/locations/${location.id}/edit`}
                     aria-label={`Ubah lokasi ${location.name}`}
-                    className={editAction}
+                    className={rowActionClass('gray')}
                 >
                     <Icon name="pencil" size="sm" />
                     Ubah
@@ -62,7 +54,7 @@ export default function Index({ locations }: Props) {
                     disabled={processing}
                     onClick={() => setPending(location)}
                     aria-label={`Hapus lokasi ${location.name}`}
-                    className={deleteAction}
+                    className={rowActionClass('red')}
                 >
                     <Icon name="trash" size="sm" />
                     Hapus

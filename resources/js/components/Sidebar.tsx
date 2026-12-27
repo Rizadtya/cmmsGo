@@ -1,6 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import { type KeyboardEvent as ReactKeyboardEvent, type RefObject, useEffect, useRef } from 'react';
-import { cx, focusRing } from '@/components/ui/classes';
+import { cx, focusRing, iconButtonClass } from '@/components/ui/classes';
 import Icon, { type IconName } from '@/components/ui/Icon';
 
 interface MenuItem {
@@ -150,10 +150,7 @@ export default function Sidebar({ open, onClose, returnFocusRef }: Props) {
                             type="button"
                             onClick={onClose}
                             aria-label="Tutup menu"
-                            className={cx(
-                                'inline-flex size-11 shrink-0 items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 hover:text-gray-900',
-                                focusRing,
-                            )}
+                            className={cx(iconButtonClass, 'size-11')}
                         >
                             <Icon name="x" />
                         </button>
@@ -168,7 +165,7 @@ export default function Sidebar({ open, onClose, returnFocusRef }: Props) {
 function Brand({ name }: { name: string }) {
     return (
         <Link href="/dashboard" className={cx('flex min-h-11 min-w-0 items-center gap-2.5 rounded-md pr-2', focusRing)}>
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-gray-900 text-white">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-brand-700 text-white">
                 <Icon name="wrench" size="sm" />
             </span>
             <span className="truncate text-base font-semibold text-gray-900">{name || 'CMMS'}</span>
@@ -208,19 +205,19 @@ function Menu({ sections, onSelect }: { sections: MenuSection[]; onSelect?: () =
                                                     // "Preventive Maintenance" are not cut off when selected.
                                                     'font-medium',
                                                     active
-                                                        ? 'bg-gray-100 text-gray-900'
+                                                        ? 'bg-brand-50 text-brand-800'
                                                         : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900',
                                                 )}
                                             >
                                                 {active && (
                                                     <span
                                                         aria-hidden="true"
-                                                        className="absolute inset-y-2 left-0 w-1 rounded-r bg-gray-900"
+                                                        className="absolute inset-y-2 left-0 w-1 rounded-r bg-brand-700"
                                                     />
                                                 )}
                                                 <Icon
                                                     name={item.icon}
-                                                    className={active ? 'text-gray-900' : 'text-gray-500'}
+                                                    className={active ? 'text-brand-700' : 'text-gray-500'}
                                                 />
                                                 <span className="truncate">{item.label}</span>
                                             </Link>

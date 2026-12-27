@@ -80,7 +80,7 @@ export default function PlanningPanel({ workOrder }: Props) {
                 </FormField>
                 <Notice message={notice} />
                 <Button type="submit" variant="secondary" loading={processing} className="w-full">
-                    {processing ? 'Menyimpan…' : 'Simpan perencanaan'}
+                    Simpan perencanaan
                 </Button>
             </form>
         </Card>

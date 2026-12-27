@@ -404,7 +404,7 @@ export default function ScheduleForm({ schedule, assets, locations, technicians,
                     Batal
                 </LinkButton>
                 <Button type="submit" loading={processing}>
-                    {processing ? 'Menyimpan…' : 'Simpan jadwal'}
+                    Simpan jadwal
                 </Button>
             </div>
         </form>

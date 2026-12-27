@@ -93,7 +93,7 @@ function StatusChip({ selected, count, onSelect, children }: ChipProps) {
             className={cx(
                 'inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors sm:min-h-9',
                 focusRing,
-                selected ? 'bg-gray-900 text-white shadow-xs' : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900',
+                selected ? 'bg-brand-700 text-white shadow-xs' : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900',
             )}
         >
             {children}
@@ -293,7 +293,7 @@ export default function WorkOrderFilters({ filters, options, statusCounts, techn
                     >
                         Filter
                         {hiddenCount > 0 && (
-                            <span className="rounded-full bg-gray-900 px-1.5 text-xs font-semibold text-white tabular-nums">
+                            <span className="rounded-full bg-brand-700 px-1.5 text-xs font-semibold text-white tabular-nums">
                                 {hiddenCount}
                                 <span className="sr-only"> aktif</span>
                             </span>

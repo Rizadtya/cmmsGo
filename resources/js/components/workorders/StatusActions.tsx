@@ -2,8 +2,8 @@ import { useId, useState } from 'react';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { errorId } from '@/components/FormField';
 import Button from '@/components/ui/Button';
-import Card from '@/components/ui/Card';
 import Checkbox from '@/components/ui/Checkbox';
+import { cx } from '@/components/ui/classes';
 import Icon, { type IconName } from '@/components/ui/Icon';
 import Textarea from '@/components/ui/Textarea';
 import { assetStatusLabels, label } from '@/lib/labels';
@@ -98,7 +98,7 @@ interface Props {
     workOrder: WorkOrderDetail;
 }
 
-/** "Tindakan" card with buttons for `work_order.can.start|hold|resume|complete|cancel`, each behind a confirmation dialog. */
+/** Buttons for `work_order.can.start|hold|resume|complete|cancel`, each behind a confirmation dialog. */
 export default function StatusActions({ workOrder }: Props) {
     const available = actions.filter((action) => workOrder.can[action.key]);
     const [active, setActive] = useState<ActionConfig | null>(null);
@@ -107,10 +107,6 @@ export default function StatusActions({ workOrder }: Props) {
     const [missingNotes, setMissingNotes] = useState(false);
     const { processing, errors, notice, send } = useWorkflowRequest();
     const fieldId = useId();
-
-    if (available.length === 0) {
-        return null;
-    }
 
     function open(action: ActionConfig) {
         setActive(action);
@@ -155,32 +151,37 @@ export default function StatusActions({ workOrder }: Props) {
 
     const primaryKey = forwardKeys.find((key) => available.some((action) => action.key === key));
     const ordered = [...available].sort((a, b) => rank(a, primaryKey) - rank(b, primaryKey));
-    const regular = ordered.filter((action) => !action.destructive);
-    const destructive = ordered.filter((action) => action.destructive);
 
     const actionButton = (action: ActionConfig) => (
         <Button
             key={action.key}
-            variant={action.destructive ? 'danger' : action.key === primaryKey ? 'primary' : 'secondary'}
+            variant={action.destructive ? 'dangerOutline' : action.key === primaryKey ? 'primary' : 'secondary'}
             onClick={() => open(action)}
             leadingIcon={<Icon name={icons[action.key]} size="sm" />}
-            className="w-full"
+            className={cx('w-full sm:w-auto', action.destructive && 'sm:ml-auto')}
         >
             {action.button}
         </Button>
     );
 
+    // The dialog stays outside the condition: completing or cancelling removes every action, and the dialog
+    // still has to fade out.
     return (
-        <Card title="Tindakan" description="Ubah status sesuai progres pekerjaan. Setiap perubahan perlu dikonfirmasi.">
-            <div className="flex flex-col gap-3">
-                {regular.length > 0 && <div className="flex flex-col gap-2">{regular.map(actionButton)}</div>}
-                {destructive.length > 0 && (
-                    <div className={regular.length > 0 ? 'border-t border-gray-200 pt-3' : undefined}>
-                        {destructive.map(actionButton)}
-                    </div>
-                )}
-                <Notice message={notice} />
-            </div>
+        <>
+            {(available.length > 0 || notice) && (
+                <div className="flex flex-col gap-3">
+                    {available.length > 0 && (
+                        <div
+                            role="group"
+                            aria-label="Tindakan status"
+                            className="flex flex-col gap-2 sm:flex-row sm:flex-wrap"
+                        >
+                            {ordered.map(actionButton)}
+                        </div>
+                    )}
+                    <Notice message={notice} />
+                </div>
+            )}
             <ConfirmDialog
                 open={active !== null}
                 title={active?.title ?? ''}
@@ -240,7 +241,7 @@ export default function StatusActions({ workOrder }: Props) {
                 onConfirm={confirm}
                 onCancel={() => setActive(null)}
             />
-        </Card>
+        </>
     );
 }
 

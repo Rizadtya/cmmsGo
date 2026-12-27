@@ -4,7 +4,7 @@ import { errorId } from '@/components/FormField';
 import Alert from '@/components/ui/Alert';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
-import { buttonClass, cx, focusRing } from '@/components/ui/classes';
+import { buttonClass, cx } from '@/components/ui/classes';
 import Icon from '@/components/ui/Icon';
 import { formatDateTime, formatFileSize } from '@/lib/format';
 import { attachmentKindLabels } from '@/lib/labels';
@@ -87,10 +87,8 @@ function KindSection({ workOrder, kind, attachments, canUpload, onDelete }: Kind
                 </span>
             </h3>
             {attachments.length === 0 ? (
-                <p className="flex items-center gap-2 rounded-md border border-dashed border-gray-300 px-3 py-4 text-sm text-gray-600">
-                    <Icon name="camera" size="sm" className="text-gray-400" />
-                    Belum ada foto.
-                </p>
+                // With an upload control below, its hint already says there is nothing yet.
+                !canUpload && <p className="text-sm text-gray-600">Belum ada foto.</p>
             ) : (
                 <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
                     {attachments.map((attachment) => (
@@ -102,7 +100,11 @@ function KindSection({ workOrder, kind, attachments, canUpload, onDelete }: Kind
                                 href={attachment.url}
                                 target="_blank"
                                 rel="noreferrer"
-                                className={cx('block bg-gray-100', focusRing)}
+                                // An outline, inset, because the card clips an outer ring and the image covers an inset one.
+                                className={cx(
+                                    'block bg-gray-100 transition-opacity duration-150 hover:opacity-80 motion-reduce:transition-none',
+                                    'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600',
+                                )}
                             >
                                 <img
                                     src={attachment.url}
@@ -209,13 +211,13 @@ function UploadControl({
     const disabled = remaining === 0 || processing;
 
     return (
-        <div className="flex flex-col gap-3 rounded-md border border-dashed border-gray-300 bg-gray-50 p-3">
+        <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
                 <label
                     className={cx(
                         buttonClass('secondary'),
-                        'cursor-pointer self-start has-disabled:cursor-not-allowed has-disabled:opacity-60',
-                        'has-focus-visible:ring-2 has-focus-visible:ring-gray-900/40 has-focus-visible:ring-offset-2',
+                        'cursor-pointer self-start has-disabled:cursor-not-allowed has-disabled:scale-100! has-disabled:opacity-60',
+                        'has-focus-visible:ring-2 has-focus-visible:ring-brand-600 has-focus-visible:ring-offset-2',
                     )}
                 >
                     <Icon name="camera" size="sm" />
@@ -236,7 +238,9 @@ function UploadControl({
                 <p id={hint} className="text-xs text-gray-600">
                     {remaining === 0
                         ? maxPhotosMessage
-                        : `JPG, PNG, atau WebP, maksimal 2 MB per foto. Sisa kuota: ${remaining} foto.`}
+                        : existing === 0
+                          ? `Belum ada foto. JPG, PNG, atau WebP, maksimal ${maxPerKind} foto, 2 MB per foto.`
+                          : `JPG, PNG, atau WebP, maksimal 2 MB per foto. Sisa kuota: ${remaining} foto.`}
                 </p>
             </div>
             {previews.length > 0 && (
@@ -262,9 +266,12 @@ function UploadControl({
                 </div>
             )}
             <Notice message={notice} />
-            <Button onClick={upload} loading={processing} disabled={files.length === 0} className="self-start">
-                {processing ? 'Mengunggah…' : files.length > 0 ? `Unggah ${files.length} foto` : 'Unggah'}
-            </Button>
+            {/* Only offered once there is something to send, so there is never a greyed-out upload button. */}
+            {files.length > 0 && (
+                <Button variant="secondary" onClick={upload} loading={processing} className="self-start">
+                    {`Unggah ${files.length} foto`}
+                </Button>
+            )}
         </div>
     );
 }

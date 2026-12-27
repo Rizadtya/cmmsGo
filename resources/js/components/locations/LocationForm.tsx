@@ -207,7 +207,7 @@ export default function LocationForm({ location, parents }: Props) {
                     Batal
                 </LinkButton>
                 <Button type="submit" loading={processing} leadingIcon={<Icon name="check" size="sm" />}>
-                    {processing ? 'Menyimpan…' : 'Simpan'}
+                    Simpan
                 </Button>
             </div>
         </form>

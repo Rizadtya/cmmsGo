@@ -33,6 +33,23 @@ export function SkeletonText({ lines = 3, label = defaultLabel, className }: Gro
     );
 }
 
+/** Placeholder shaped like activity timeline entries (round icon plus two lines). */
+export function SkeletonTimeline({ rows = 3, label = defaultLabel, className }: GroupProps & { rows?: number }) {
+    return (
+        <Status label={label} className={cx('flex flex-col gap-5', className)}>
+            {Array.from({ length: rows }, (_, index) => (
+                <div key={index} className="flex gap-3">
+                    <Skeleton className="size-8 shrink-0 rounded-full" />
+                    <div className="flex flex-1 flex-col gap-2 pt-1">
+                        <Skeleton className="h-4 w-1/3" />
+                        <Skeleton className="h-3 w-1/4" />
+                    </div>
+                </div>
+            ))}
+        </Status>
+    );
+}
+
 /** Placeholder for a grid of `StatCard`s. */
 export function SkeletonCards({ count = 4, label = defaultLabel, className }: GroupProps & { count?: number }) {
     return (

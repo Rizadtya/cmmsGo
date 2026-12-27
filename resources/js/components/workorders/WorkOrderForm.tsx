@@ -372,8 +372,8 @@ export default function WorkOrderForm({ assets, locations, options, canChooseTyp
                                     key={priority}
                                     className={cx(
                                         'flex min-h-11 cursor-pointer items-start gap-3 rounded-md border bg-white p-3 transition-colors hover:bg-gray-50',
-                                        'has-checked:border-gray-900 has-checked:bg-gray-50 has-checked:ring-1 has-checked:ring-gray-900',
-                                        'has-focus-visible:ring-2 has-focus-visible:ring-gray-900/40 has-focus-visible:ring-offset-2',
+                                        'has-checked:border-brand-700 has-checked:bg-brand-50 has-checked:ring-1 has-checked:ring-brand-700',
+                                        'has-focus-visible:ring-2 has-focus-visible:ring-brand-600 has-focus-visible:ring-offset-2',
                                         fieldErrors.priority ? 'border-red-600' : 'border-gray-300',
                                     )}
                                 >
@@ -384,7 +384,7 @@ export default function WorkOrderForm({ assets, locations, options, canChooseTyp
                                         checked={data.priority === priority}
                                         onChange={() => setData('priority', priority)}
                                         aria-describedby={descriptionId}
-                                        className="mt-0.5 size-4 shrink-0 accent-gray-900 focus-visible:outline-none"
+                                        className="mt-0.5 size-4 shrink-0 accent-brand-700 focus-visible:outline-none"
                                     />
                                     <span className="min-w-0">
                                         <span className="block text-sm font-medium text-gray-900">
@@ -454,8 +454,8 @@ export default function WorkOrderForm({ assets, locations, options, canChooseTyp
                         <label
                             className={cx(
                                 buttonClass('secondary'),
-                                'cursor-pointer has-disabled:cursor-not-allowed has-disabled:opacity-60',
-                                'has-focus-visible:ring-2 has-focus-visible:ring-gray-900/40 has-focus-visible:ring-offset-2',
+                                'cursor-pointer has-disabled:cursor-not-allowed has-disabled:scale-100! has-disabled:opacity-60',
+                                'has-focus-visible:ring-2 has-focus-visible:ring-brand-600 has-focus-visible:ring-offset-2',
                             )}
                         >
                             <Icon name="camera" size="sm" />
@@ -540,7 +540,7 @@ export default function WorkOrderForm({ assets, locations, options, canChooseTyp
                     value={progress.percentage}
                     max={100}
                     aria-label="Progres unggahan"
-                    className="h-2 w-full accent-gray-900"
+                    className="h-2 w-full accent-brand-700"
                 >
                     {progress.percentage}%
                 </progress>
@@ -551,7 +551,7 @@ export default function WorkOrderForm({ assets, locations, options, canChooseTyp
                     Batal
                 </LinkButton>
                 <Button type="submit" loading={processing}>
-                    {processing ? 'Mengirim…' : 'Kirim laporan'}
+                    Kirim laporan
                 </Button>
             </div>
         </form>

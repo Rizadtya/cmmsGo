@@ -130,7 +130,7 @@ export default function Show({ location, path, children, asset_count }: Props) {
                                 <li key={child.id}>
                                     <Link
                                         href={`/locations/${child.id}`}
-                                        className="flex min-h-11 items-center justify-between gap-3 px-4 py-2 hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-gray-900/40 focus-visible:outline-none focus-visible:ring-inset"
+                                        className="flex min-h-11 items-center justify-between gap-3 px-4 py-2 hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:outline-none focus-visible:ring-inset"
                                     >
                                         <span className="min-w-0">
                                             <span className="block font-medium break-words text-gray-900">

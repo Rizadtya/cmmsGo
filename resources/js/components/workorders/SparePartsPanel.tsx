@@ -28,10 +28,15 @@ export default function SparePartsPanel({ workOrder }: Props) {
         if (!removing) {
             return;
         }
-        send('delete', `/work-orders/${workOrder.id}/spare-parts/${removing.id}`, {}, {
-            onSuccess: () => setRemoving(null),
-            onFailure: () => setRemoving(null),
-        });
+        send(
+            'delete',
+            `/work-orders/${workOrder.id}/spare-parts/${removing.id}`,
+            {},
+            {
+                onSuccess: () => setRemoving(null),
+                onFailure: () => setRemoving(null),
+            },
+        );
     }
 
     return (
@@ -163,13 +168,20 @@ function UsageForm({ workOrder }: Props) {
             </div>
             <Button
                 type="submit"
+                variant="secondary"
                 loading={processing}
                 disabled={partId === ''}
+                aria-describedby={partId === '' ? `${id}-reason` : undefined}
                 leadingIcon={<Icon name="plus" size="sm" />}
                 className="self-start"
             >
-                {processing ? 'Menyimpan…' : 'Catat pemakaian'}
+                Catat pemakaian
             </Button>
+            {partId === '' && (
+                <p id={`${id}-reason`} className="text-sm text-gray-600">
+                    Tombol aktif setelah Anda memilih suku cadang.
+                </p>
+            )}
         </form>
     );
 }

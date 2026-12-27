@@ -52,7 +52,7 @@ export default function Pagination({ paginator }: { paginator: Paginated<unknown
                                     base,
                                     focusRing,
                                     link.active
-                                        ? 'border-gray-900 bg-gray-900 text-white'
+                                        ? 'border-brand-700 bg-brand-700 text-white'
                                         : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900',
                                 )}
                             >

@@ -9,7 +9,7 @@ export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
 }
 
 const boxClass =
-    'size-4 shrink-0 cursor-pointer rounded border-gray-300 accent-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-900/40 focus-visible:ring-offset-2 aria-invalid:outline-2 aria-invalid:outline-red-600 disabled:cursor-not-allowed';
+    'size-4 shrink-0 cursor-pointer rounded border-gray-300 accent-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 aria-invalid:outline-2 aria-invalid:outline-red-600 disabled:cursor-not-allowed';
 
 const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
     { label, description, id, className, disabled, 'aria-describedby': describedBy, ...rest },

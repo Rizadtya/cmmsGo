@@ -47,7 +47,7 @@ const photoPreviewClass = 'aspect-4/3 w-full max-w-xs rounded-md border border-g
 // The visually hidden file input stays focusable; this mirrors its focus ring onto the visible label.
 const fileButtonClass = cx(
     buttonClass('secondary'),
-    'cursor-pointer peer-focus-visible:ring-2 peer-focus-visible:ring-gray-900/40 peer-focus-visible:ring-offset-2',
+    'cursor-pointer peer-focus-visible:ring-2 peer-focus-visible:ring-brand-600 peer-focus-visible:ring-offset-2',
 );
 
 export default function AssetForm({ asset, hasPhoto, locations, options }: Props) {
@@ -394,7 +394,7 @@ export default function AssetForm({ asset, hasPhoto, locations, options }: Props
                             value={progress.percentage}
                             max={100}
                             aria-label="Progres unggahan foto"
-                            className="w-full accent-gray-900"
+                            className="w-full accent-brand-700"
                         >
                             {progress.percentage}%
                         </progress>
@@ -407,7 +407,7 @@ export default function AssetForm({ asset, hasPhoto, locations, options }: Props
                     Batal
                 </LinkButton>
                 <Button type="submit" loading={processing} leadingIcon={<Icon name="check" size="sm" />}>
-                    {processing ? 'Menyimpan…' : 'Simpan'}
+                    Simpan
                 </Button>
             </div>
 

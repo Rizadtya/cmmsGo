@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import {
     assetStatusLabels,
     criticalityLabels,
@@ -10,7 +10,7 @@ import {
     workOrderTypeLabels,
 } from '@/lib/labels';
 
-import { cx, type Tone } from '@/components/ui/classes';
+import { cx, fadeIn, type Tone } from '@/components/ui/classes';
 
 // Text is -700/-800 on a -50/-100 fill so every tone stays at or above WCAG AA (4.5:1) for small text.
 const toneClasses: Record<Tone, string> = {
@@ -40,11 +40,21 @@ interface BadgeProps {
 }
 
 export default function Badge({ tone = 'gray', dot = false, className, children }: BadgeProps) {
+    // Fades in when its text changes (a status update), never on first paint or when data is reloaded unchanged.
+    const text = typeof children === 'string' ? children : '';
+    const [firstText] = useState(text);
+    const [changed, setChanged] = useState(false);
+    if (!changed && text !== firstText) {
+        setChanged(true);
+    }
+
     return (
         <span
+            key={changed ? text : 'initial'}
             className={cx(
                 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset',
                 toneClasses[tone],
+                changed && fadeIn,
                 className,
             )}
         >

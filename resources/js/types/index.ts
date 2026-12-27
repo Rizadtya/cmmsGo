@@ -529,6 +529,12 @@ export interface ScheduleFormProps {
 
 // Dashboard (handlers/dashboard)
 
+/** One of the dashboard work order lists; `total` counts every match, not only `items`. */
+export interface DashboardWorkList {
+    items: WorkOrderRow[];
+    total: number;
+}
+
 export interface DashboardKpi {
     active_work_orders: number;
     overdue_work_orders: number;

@@ -54,6 +54,10 @@ type Page struct {
 	Stats     *inertia.Prop `json:"stats,omitzero"`
 	Kpi       *inertia.Prop `json:"kpi"`
 	TopAssets *inertia.Prop `json:"top_assets,omitzero"`
+	// Exactly one of the three lists is sent, depending on what the role does.
+	Attention     *inertia.Prop `json:"attention,omitzero"`
+	MyWork        *inertia.Prop `json:"my_work,omitzero"`
+	RecentReports *inertia.Prop `json:"recent_reports,omitzero"`
 }
 
 func (Page) Component() string { return "Dashboard" }
@@ -63,10 +67,28 @@ func Show(r *web.Request) *web.Response {
 	page := Page{UserName: user.Name}
 
 	seeSchedules, _ := auth.Can(r, policies.ViewAnyMaintenanceSchedule())
-	page.Kpi = inertia.Defer(func(ctx context.Context) (Kpi, error) {
+	live := func(prop *inertia.Prop) *inertia.Prop {
+		return prop.LiveOn(workorders.ListChannel(user), events.WorkOrderCreated{}, events.WorkOrderAssigned{},
+			events.WorkOrderStatusUpdated{}, events.WorkOrderUpdated{}).Throttle(kpiThrottle)
+	}
+	page.Kpi = live(inertia.Defer(func(ctx context.Context) (Kpi, error) {
 		return kpi(ctx, user, seeSchedules)
-	}).LiveOn(workorders.ListChannel(user), events.WorkOrderCreated{}, events.WorkOrderAssigned{},
-		events.WorkOrderStatusUpdated{}, events.WorkOrderUpdated{}).Throttle(kpiThrottle)
+	}))
+
+	list := func(load func(context.Context, *models.User) (WorkList, error)) *inertia.Prop {
+		// Rescue keeps the rest of the dashboard up when a list query fails.
+		return live(inertia.Defer(func(ctx context.Context) (WorkList, error) {
+			return load(ctx, user)
+		}).Rescue())
+	}
+	switch user.Role {
+	case models.RoleAdmin:
+		page.Attention = list(attention)
+	case models.RoleTechnician:
+		page.MyWork = list(myWork)
+	case models.RoleRequester:
+		page.RecentReports = list(recentReports)
+	}
 
 	if ok, _ := auth.Can(r, policies.ViewAssetDetails(nil)); ok {
 		page.Stats = inertia.Defer(assetStats)

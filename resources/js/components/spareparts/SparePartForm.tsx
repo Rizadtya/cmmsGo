@@ -90,7 +90,13 @@ export default function SparePartForm({ sparePart }: Props) {
                             aria-describedby={describedBy('name')}
                         />
                     </FormField>
-                    <FormField id="unit" label="Satuan" error={errors.unit} hint="Misalnya pcs, liter, atau meter." required>
+                    <FormField
+                        id="unit"
+                        label="Satuan"
+                        error={errors.unit}
+                        hint="Misalnya pcs, liter, atau meter."
+                        required
+                    >
                         <Input
                             id="unit"
                             name="unit"
@@ -105,7 +111,10 @@ export default function SparePartForm({ sparePart }: Props) {
                 </div>
             </Card>
 
-            <Card title="Stok" description="Stok awal hanya diisi saat membuat. Untuk mengubahnya sesudah itu, gunakan penyesuaian stok.">
+            <Card
+                title="Stok"
+                description="Stok awal hanya diisi saat membuat. Untuk mengubahnya sesudah itu, gunakan penyesuaian stok."
+            >
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     {!editing && (
                         <FormField id="stock" label="Stok awal" error={errors.stock}>
@@ -162,7 +171,7 @@ export default function SparePartForm({ sparePart }: Props) {
                     Batal
                 </LinkButton>
                 <Button type="submit" loading={processing} leadingIcon={<Icon name="check" size="sm" />}>
-                    {processing ? 'Menyimpan…' : 'Simpan'}
+                    Simpan
                 </Button>
             </div>
         </form>

@@ -1,5 +1,5 @@
 import Card from '@/components/ui/Card';
-import { cx } from '@/components/ui/classes';
+import { cx, fadeIn } from '@/components/ui/classes';
 import Icon, { type IconName } from '@/components/ui/Icon';
 import { formatDateLong, formatDateTime } from '@/lib/format';
 import {
@@ -132,7 +132,8 @@ export default function Timeline({ timeline, technicians = [] }: Props) {
                             <li
                                 key={entry.id}
                                 data-rejected={rejected ? 'true' : undefined}
-                                className={cx('relative flex gap-3', !last && 'pb-5')}
+                                // Fades once: when the history first loads, and for entries added later.
+                                className={cx('relative flex gap-3', fadeIn, !last && 'pb-5')}
                             >
                                 {!last && (
                                     <span

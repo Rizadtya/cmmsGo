@@ -4,11 +4,12 @@ import { ActiveBadge, RoleBadge } from '@/components/Badge';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import Pagination from '@/components/Pagination';
 import TableWrapper from '@/components/TableWrapper';
-import { cx, focusRing } from '@/components/ui/classes';
+import { rowActionClass } from '@/components/ui/classes';
 import EmptyState from '@/components/ui/EmptyState';
 import Icon from '@/components/ui/Icon';
 import LinkButton from '@/components/ui/LinkButton';
 import PageHeader from '@/components/ui/PageHeader';
+import Spinner from '@/components/ui/Spinner';
 import { formatNumber } from '@/lib/format';
 import type { Paginated, UserRow } from '@/types';
 
@@ -18,22 +19,12 @@ interface Props {
 
 type Pending = { kind: 'deactivate' | 'delete'; user: UserRow } | null;
 
-// Text-only row actions: 44px tall on touch screens, 36px in the desktop table.
-const actionBase = cx(
-    'inline-flex min-h-11 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 md:min-h-9',
-    focusRing,
-);
-const actionTones = {
-    gray: 'text-gray-700 hover:bg-gray-100 hover:text-gray-900',
-    green: 'text-green-700 hover:bg-green-50 hover:text-green-800',
-    yellow: 'text-yellow-800 hover:bg-yellow-50 hover:text-yellow-900',
-    red: 'text-red-700 hover:bg-red-50 hover:text-red-800',
-};
-
 export default function Index({ users }: Props) {
     const currentUserId = usePage().props.auth.user?.id;
     const [pending, setPending] = useState<Pending>(null);
     const [processing, setProcessing] = useState(false);
+    // "Aktifkan" sends at once (no dialog), so its own button shows the spinner.
+    const [activating, setActivating] = useState<number | null>(null);
 
     const visitOptions = {
         preserveScroll: true,
@@ -45,7 +36,18 @@ export default function Index({ users }: Props) {
     };
 
     function activate(user: UserRow) {
-        router.post(`/users/${user.id}/activation`, {}, visitOptions);
+        setActivating(user.id);
+        router.post(
+            `/users/${user.id}/activation`,
+            {},
+            {
+                ...visitOptions,
+                onFinish: () => {
+                    setActivating(null);
+                    visitOptions.onFinish();
+                },
+            },
+        );
     }
 
     function confirm() {
@@ -65,7 +67,7 @@ export default function Index({ users }: Props) {
                 <Link
                     href={`/users/${user.id}/edit`}
                     aria-label={`Ubah pengguna ${user.name}`}
-                    className={cx(actionBase, actionTones.gray)}
+                    className={rowActionClass('gray')}
                 >
                     <Icon name="pencil" size="sm" />
                     Ubah
@@ -76,9 +78,10 @@ export default function Index({ users }: Props) {
                         disabled={processing}
                         onClick={() => activate(user)}
                         aria-label={`Aktifkan akun ${user.name}`}
-                        className={cx(actionBase, actionTones.green)}
+                        aria-busy={activating === user.id || undefined}
+                        className={rowActionClass('green')}
                     >
-                        <Icon name="power" size="sm" />
+                        {activating === user.id ? <Spinner size="sm" /> : <Icon name="power" size="sm" />}
                         Aktifkan
                     </button>
                 )}
@@ -88,7 +91,7 @@ export default function Index({ users }: Props) {
                         disabled={processing}
                         onClick={() => setPending({ kind: 'deactivate', user })}
                         aria-label={`Nonaktifkan akun ${user.name}`}
-                        className={cx(actionBase, actionTones.yellow)}
+                        className={rowActionClass('yellow')}
                     >
                         <Icon name="power" size="sm" />
                         Nonaktifkan
@@ -100,7 +103,7 @@ export default function Index({ users }: Props) {
                         disabled={processing}
                         onClick={() => setPending({ kind: 'delete', user })}
                         aria-label={`Hapus pengguna ${user.name}`}
-                        className={cx(actionBase, actionTones.red)}
+                        className={rowActionClass('red')}
                     >
                         <Icon name="trash" size="sm" />
                         Hapus

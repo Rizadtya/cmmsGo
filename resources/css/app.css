@@ -5,9 +5,30 @@
 @source not '../../storage';
 
 @theme {
+    /* The single accent (teal). Use it only for things that can be clicked or are selected; never for status badges. */
+    --color-brand-50: #f0fdfa;
+    --color-brand-100: #ccfbf1;
+    --color-brand-200: #99f6e4;
+    --color-brand-600: #0d9488;
+    --color-brand-700: #0f766e;
+    --color-brand-800: #115e59;
+    --color-brand-900: #134e4a;
+
     --font-sans:
         ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /*
+     * Entrance for content as it first appears. Opacity only and no fill mode: a transform, or a lingering
+     * animation, would trap fixed dialogs rendered inside the animated element.
+     */
+    --animate-fade-in: fade-in 200ms ease-out;
+
+    @keyframes fade-in {
+        from {
+            opacity: 0;
+        }
+    }
 }
 
 @layer base {

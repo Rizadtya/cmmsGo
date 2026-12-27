@@ -23,10 +23,6 @@ export default function AssetStatusPanel({ workOrder }: Props) {
     const [choice, setChoice] = useState<Choice>('maintenance');
     const { processing, errors, notice, send } = useWorkflowRequest();
 
-    if (!workOrder.can.change_asset_status) {
-        return null;
-    }
-
     function confirm() {
         send(
             'post',
@@ -38,37 +34,43 @@ export default function AssetStatusPanel({ workOrder }: Props) {
 
     const fieldError = errors.asset_status ?? Object.entries(errors).find(([field]) => field !== 'status')?.[1];
 
+    // The dialog sits outside the condition: a successful change removes the card, and the dialog still has
+    // to fade out.
     return (
-        <Card title="Status aset" description="Tandai kondisi aset selama pekerjaan darurat berlangsung.">
-            <div className="flex flex-col gap-3">
-                <p
-                    role="note"
-                    className="flex items-start gap-2 rounded-md border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm text-yellow-800"
-                >
-                    <Icon name="alert" size="sm" className="mt-0.5 text-yellow-700" />
-                    WO darurat sedang dikerjakan
-                </p>
-                <div className="flex flex-wrap items-center gap-2 text-sm text-gray-700">
-                    <span>Status aset saat ini:</span>
-                    {workOrder.asset_status ? (
-                        <StatusBadge status={workOrder.asset_status} dot />
-                    ) : (
-                        <span className="text-gray-600">—</span>
-                    )}
-                </div>
-                {fieldError && <Alert tone="error">{fieldError}</Alert>}
-                <Notice message={notice} />
-                <Button
-                    variant="secondary"
-                    onClick={() => {
-                        setChoice(workOrder.asset_status === 'maintenance' ? 'down' : 'maintenance');
-                        setOpen(true);
-                    }}
-                    className="w-full"
-                >
-                    Ubah status aset
-                </Button>
-            </div>
+        <>
+            {workOrder.can.change_asset_status && (
+                <Card title="Status aset" description="Tandai kondisi aset selama pekerjaan darurat berlangsung.">
+                    <div className="flex flex-col gap-3">
+                        <p
+                            role="note"
+                            className="flex items-start gap-2 rounded-md border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm text-yellow-800"
+                        >
+                            <Icon name="alert" size="sm" className="mt-0.5 text-yellow-700" />
+                            WO darurat sedang dikerjakan
+                        </p>
+                        <div className="flex flex-wrap items-center gap-2 text-sm text-gray-700">
+                            <span>Status aset saat ini:</span>
+                            {workOrder.asset_status ? (
+                                <StatusBadge status={workOrder.asset_status} dot />
+                            ) : (
+                                <span className="text-gray-600">—</span>
+                            )}
+                        </div>
+                        {fieldError && <Alert tone="error">{fieldError}</Alert>}
+                        <Notice message={notice} />
+                        <Button
+                            variant="secondary"
+                            onClick={() => {
+                                setChoice(workOrder.asset_status === 'maintenance' ? 'down' : 'maintenance');
+                                setOpen(true);
+                            }}
+                            className="w-full"
+                        >
+                            Ubah status aset
+                        </Button>
+                    </div>
+                </Card>
+            )}
             <ConfirmDialog
                 open={open}
                 title="Ubah status aset?"
@@ -78,7 +80,7 @@ export default function AssetStatusPanel({ workOrder }: Props) {
                         {choices.map((value) => (
                             <label
                                 key={value}
-                                className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-gray-300 px-3 text-sm text-gray-900 hover:bg-gray-50 has-checked:border-gray-900 has-checked:bg-gray-50 has-focus-visible:ring-2 has-focus-visible:ring-gray-900/40 has-focus-visible:ring-offset-2"
+                                className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-gray-300 px-3 text-sm text-gray-900 hover:bg-gray-50 has-checked:border-brand-700 has-checked:bg-brand-50 has-focus-visible:ring-2 has-focus-visible:ring-brand-600 has-focus-visible:ring-offset-2"
                             >
                                 <input
                                     type="radio"
@@ -86,7 +88,7 @@ export default function AssetStatusPanel({ workOrder }: Props) {
                                     value={value}
                                     checked={choice === value}
                                     onChange={() => setChoice(value)}
-                                    className="size-4 shrink-0 accent-gray-900 focus-visible:outline-none"
+                                    className="size-4 shrink-0 accent-brand-700 focus-visible:outline-none"
                                 />
                                 {label(assetStatusLabels, value)}
                             </label>
@@ -99,6 +101,6 @@ export default function AssetStatusPanel({ workOrder }: Props) {
                 onConfirm={confirm}
                 onCancel={() => setOpen(false)}
             />
-        </Card>
+        </>
     );
 }

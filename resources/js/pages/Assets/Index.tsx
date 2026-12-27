@@ -186,7 +186,7 @@ export default function Index({ assets, filters, locations, options }: Props) {
                                         </p>
                                         <Link
                                             href={`/assets/${asset.id}`}
-                                            className="mt-0.5 block text-sm font-medium break-words text-gray-900 after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-gray-900/40"
+                                            className="mt-0.5 block text-sm font-medium break-words text-gray-900 after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-brand-600"
                                         >
                                             {asset.name}
                                         </Link>

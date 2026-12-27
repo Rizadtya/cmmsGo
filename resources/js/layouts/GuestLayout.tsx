@@ -9,7 +9,7 @@ export default function GuestLayout({ children }: { children: ReactNode }) {
     return (
         <div className="flex min-h-screen flex-col items-center justify-center bg-gray-50 px-4 py-12 text-gray-900">
             <div className="mb-8 flex items-center gap-3">
-                <span className="flex size-10 items-center justify-center rounded-lg bg-gray-900 text-white">
+                <span className="flex size-10 items-center justify-center rounded-lg bg-brand-700 text-white">
                     <Icon name="wrench" />
                 </span>
                 <span className="text-xl font-semibold">{name || 'CMMS'}</span>

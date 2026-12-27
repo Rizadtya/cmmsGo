@@ -1,5 +1,9 @@
-import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef } from 'react';
+import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import Button from '@/components/ui/Button';
+import { cx, overlayMotion } from '@/components/ui/classes';
+import { usePresence } from '@/components/ui/motion';
+
+const CLOSE_MS = 150;
 
 interface Props {
     open: boolean;
@@ -15,8 +19,21 @@ interface Props {
     onCancel: () => void;
 }
 
-export default function ConfirmDialog({
-    open,
+export default function ConfirmDialog(props: Props) {
+    const present = usePresence(props.open, CLOSE_MS);
+    // Callers usually clear their state the moment they close, so the fading dialog keeps the last content.
+    const [kept, setKept] = useState(props);
+    if (props.open && kept !== props) {
+        setKept(props);
+    }
+
+    if (!present) {
+        return null;
+    }
+    return <DialogView {...(props.open ? props : kept)} closing={!props.open} />;
+}
+
+function DialogView({
     title,
     message,
     confirmLabel,
@@ -25,36 +42,39 @@ export default function ConfirmDialog({
     processing = false,
     onConfirm,
     onCancel,
-}: Props) {
+    closing,
+}: Props & { closing: boolean }) {
     const titleId = useId();
     const messageId = useId();
     const dialogRef = useRef<HTMLDivElement>(null);
     const cancelRef = useRef<HTMLButtonElement>(null);
 
     useEffect(() => {
-        if (!open) {
+        if (closing) {
             return;
         }
         const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         cancelRef.current?.focus();
         return () => previous?.focus();
-    }, [open]);
+    }, [closing]);
 
-    // Stops the page behind the backdrop from scrolling while the dialog is open.
+    // Stops the page behind the backdrop from scrolling while the dialog is open. The padding stands in for
+    // a classic (Windows) scrollbar so the page does not jump sideways when it disappears.
     useEffect(() => {
-        if (!open) {
+        if (closing) {
             return;
         }
-        const { overflow } = document.body.style;
+        const { overflow, paddingRight } = document.body.style;
+        const scrollbar = window.innerWidth - document.documentElement.clientWidth;
         document.body.style.overflow = 'hidden';
+        if (scrollbar > 0) {
+            document.body.style.paddingRight = `${scrollbar}px`;
+        }
         return () => {
             document.body.style.overflow = overflow;
+            document.body.style.paddingRight = paddingRight;
         };
-    }, [open]);
-
-    if (!open) {
-        return null;
-    }
+    }, [closing]);
 
     const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
         if (event.key === 'Escape') {
@@ -81,15 +101,27 @@ export default function ConfirmDialog({
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onKeyDown={onKeyDown}>
-            <div aria-hidden="true" onClick={onCancel} className="absolute inset-0 bg-gray-900/50" />
+        <div
+            inert={closing}
+            className={cx('fixed inset-0 z-50 flex items-center justify-center p-4', closing && 'pointer-events-none')}
+            onKeyDown={onKeyDown}
+        >
+            <div
+                aria-hidden="true"
+                onClick={onCancel}
+                className={cx('absolute inset-0 bg-gray-900/50', overlayMotion, closing && 'opacity-0')}
+            />
             <div
                 ref={dialogRef}
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
                 aria-describedby={messageId}
-                className="relative w-full max-w-md rounded-lg bg-white p-6 shadow-xl"
+                className={cx(
+                    'relative w-full max-w-md rounded-lg bg-white p-6 shadow-xl motion-safe:starting:scale-95',
+                    overlayMotion,
+                    closing && 'opacity-0 motion-safe:scale-95',
+                )}
             >
                 <h2 id={titleId} className="text-lg font-semibold text-gray-900">
                     {title}

@@ -53,7 +53,7 @@ export default function StockAdjustCard({ sparePart }: { sparePart: SparePart })
                     leadingIcon={<Icon name="check" size="sm" />}
                     className="self-start"
                 >
-                    {processing ? 'Menyimpan…' : 'Terapkan'}
+                    Terapkan
                 </Button>
             </form>
         </Card>

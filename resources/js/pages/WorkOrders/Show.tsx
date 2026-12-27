@@ -1,20 +1,22 @@
-import { Deferred, Head, Link } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import Badge, { ActiveBadge, PriorityBadge, WorkOrderStatusBadge, WorkOrderTypeBadge } from '@/components/Badge';
 import Card from '@/components/ui/Card';
 import { cx, focusRing } from '@/components/ui/classes';
 import { DescriptionItem, DescriptionList } from '@/components/ui/DescriptionList';
+import KeptDeferred from '@/components/ui/KeptDeferred';
 import PageHeader from '@/components/ui/PageHeader';
-import { SkeletonText } from '@/components/ui/Skeleton';
+import { SkeletonTimeline } from '@/components/ui/Skeleton';
 import AssetStatusPanel from '@/components/workorders/AssetStatusPanel';
 import AssignmentPanel from '@/components/workorders/AssignmentPanel';
 import AttachmentGallery from '@/components/workorders/AttachmentGallery';
 import PlanningPanel from '@/components/workorders/PlanningPanel';
 import SparePartsPanel from '@/components/workorders/SparePartsPanel';
 import StatusActions from '@/components/workorders/StatusActions';
+import StatusProgress from '@/components/workorders/StatusProgress';
 import Timeline from '@/components/workorders/Timeline';
 import { formatDateLong, formatDateTime } from '@/lib/format';
 import { assetStatusLabels, label } from '@/lib/labels';
-import type { WorkOrdersShowProps } from '@/types';
+import type { WorkOrderDetail, WorkOrdersShowProps } from '@/types';
 
 const linkClass = cx('rounded-sm font-medium text-gray-900 underline-offset-2 hover:underline', focusRing);
 
@@ -23,16 +25,10 @@ export default function Show({ work_order: workOrder, timeline, technicians }: W
     const lastCrumb = workOrder.location_path[workOrder.location_path.length - 1];
     const hold = workOrder.asset_hold;
     const can = workOrder.can;
+    // Assigning is the next step on an unassigned ticket, so the form moves into the status card.
+    const assignFirst = can.assign && workOrder.status === 'open';
     // Mirrors the render conditions of the panels in the side column, so it is left out when all would be empty.
-    const hasSidePanels =
-        can.start ||
-        can.hold ||
-        can.resume ||
-        can.complete ||
-        can.cancel ||
-        can.assign ||
-        can.update ||
-        can.change_asset_status;
+    const hasSidePanels = (can.assign && !assignFirst) || can.update || can.change_asset_status;
     const mainSpan = hasSidePanels ? 'lg:col-span-2' : 'lg:col-span-3';
 
     return (
@@ -62,6 +58,18 @@ export default function Show({ work_order: workOrder, timeline, technicians }: W
                     </span>
                 }
             />
+
+            <div className="mb-6">
+                <Card title="Alur status" description={nextStep(workOrder)}>
+                    <div className="flex flex-col gap-5">
+                        <StatusProgress workOrder={workOrder} />
+                        {assignFirst && (
+                            <AssignmentPanel workOrder={workOrder} technicians={technicians ?? []} inline />
+                        )}
+                        <StatusActions workOrder={workOrder} />
+                    </div>
+                </Card>
+            </div>
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
                 <div className={cx('flex min-w-0 flex-col gap-6', mainSpan)}>
@@ -165,8 +173,7 @@ export default function Show({ work_order: workOrder, timeline, technicians }: W
                         aria-label="Tindakan work order"
                         className="flex min-w-0 flex-col gap-6 lg:col-start-3 lg:row-span-2 lg:row-start-1"
                     >
-                        <StatusActions workOrder={workOrder} />
-                        <AssignmentPanel workOrder={workOrder} technicians={technicians ?? []} />
+                        {!assignFirst && <AssignmentPanel workOrder={workOrder} technicians={technicians ?? []} />}
                         <PlanningPanel workOrder={workOrder} />
                         <AssetStatusPanel workOrder={workOrder} />
                     </aside>
@@ -175,19 +182,37 @@ export default function Show({ work_order: workOrder, timeline, technicians }: W
                 <div className={cx('flex min-w-0 flex-col gap-6', mainSpan)}>
                     <AttachmentGallery workOrder={workOrder} />
                     <SparePartsPanel workOrder={workOrder} />
-                    <Deferred data="timeline" fallback={<TimelineSkeleton />}>
-                        <Timeline timeline={timeline ?? []} technicians={technicians} />
-                    </Deferred>
+                    <KeptDeferred key={workOrder.id} data="timeline" value={timeline} fallback={<TimelineSkeleton />}>
+                        {(entries) => <Timeline timeline={entries} technicians={technicians} />}
+                    </KeptDeferred>
                 </div>
             </div>
         </>
     );
 }
 
+/** One plain sentence about where the ticket stands, worded for every role. */
+function nextStep(workOrder: WorkOrderDetail): string {
+    switch (workOrder.status) {
+        case 'open':
+            return 'Menunggu penugasan teknisi.';
+        case 'assigned':
+            return 'Menunggu teknisi memulai pekerjaan.';
+        case 'in_progress':
+            return 'Pekerjaan sedang berlangsung.';
+        case 'on_hold':
+            return 'Pekerjaan ditunda. Jika ada catatan, lihat riwayat aktivitas.';
+        case 'completed':
+            return `Selesai pada ${formatDateTime(workOrder.completed_at)}.`;
+        case 'cancelled':
+            return `Dibatalkan pada ${formatDateTime(workOrder.cancelled_at)}.`;
+    }
+}
+
 function TimelineSkeleton() {
     return (
         <Card title="Riwayat aktivitas" description="Semua perubahan pada work order ini, terbaru di atas.">
-            <SkeletonText lines={4} label="Memuat riwayat work order…" />
+            <SkeletonTimeline label="Memuat riwayat work order…" />
         </Card>
     );
 }

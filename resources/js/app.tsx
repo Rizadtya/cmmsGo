@@ -18,7 +18,7 @@ void createInertiaApp({
     serverHead: true,
     title: (title) => (title ? `${title} · ${appName}` : appName),
     progress: {
-        color: '#111827',
+        color: '#0f766e',
     },
     live: realtimeEnabled ? echo() : undefined,
     layout: (name, page) => {

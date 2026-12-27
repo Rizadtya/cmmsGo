@@ -1,10 +1,12 @@
 import { usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
-import { cx, focusRing } from '@/components/ui/classes';
+import { cx, iconButtonClass } from '@/components/ui/classes';
 import Icon from '@/components/ui/Icon';
+import { prefersReducedMotion } from '@/components/ui/motion';
 import type { Toast } from '@/types';
 
 const DISMISS_AFTER_MS = 5000;
+// Matches the 200 ms transition on the toast.
 const LEAVE_MS = 200;
 
 interface ToastItem extends Toast {
@@ -21,10 +23,6 @@ export function parseToast(value: unknown): Toast | null {
         return null;
     }
     return { type, message };
-}
-
-function prefersReducedMotion(): boolean {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 export default function FlashToast() {
@@ -127,10 +125,7 @@ function ToastMessage({ toast, onDismiss }: { toast: Toast; onDismiss: () => voi
                 type="button"
                 onClick={close}
                 aria-label="Tutup notifikasi"
-                className={cx(
-                    '-my-1 inline-flex size-9 shrink-0 items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 hover:text-gray-900 max-sm:size-11',
-                    focusRing,
-                )}
+                className={cx(iconButtonClass, '-my-1 size-9 max-sm:size-11')}
             >
                 <Icon name="x" size="sm" />
             </button>
