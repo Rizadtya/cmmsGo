@@ -20,7 +20,7 @@ var WorkOrder = factory.New(func(fake *factory.Faker) models.WorkOrder {
 		Type:         models.TypeCorrective,
 		Status:       models.StatusOpen,
 	}
-}).For("location", Location).For("requester", User.State(AsRequester))
+}).For(Location, "location").For(User.State(AsRequester), "requester")
 
 // WorkOrderIn makes a ticket in status with every column its CHECKs need. For
 // a status that requires a technician it creates one, unless a later
@@ -28,7 +28,7 @@ var WorkOrder = factory.New(func(fake *factory.Faker) models.WorkOrder {
 func WorkOrderIn(status models.WorkOrderStatus) *factory.Factory[models.WorkOrder] {
 	f := WorkOrder.State(InStatus(status))
 	if needsTechnician(status) {
-		f = f.For("assignee", User.State(AsTechnician))
+		f = f.For(User.State(AsTechnician), "assignee")
 	}
 	return f
 }

@@ -2,10 +2,10 @@ package sessions
 
 import (
 	"errors"
+	"net/http"
 
 	"go.laravel.com/auth"
 	"go.laravel.com/inertia"
-	"go.laravel.com/rate"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -37,19 +37,13 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	key := "login:" + form.Email + "|" + r.IP()
-
-	// Count the attempt before checking the password: counting only after a
-	// failure lets parallel requests all pass the limit first.
-	if _, err := rate.Attempt(r, key, rate.PerMinute(5)); err != nil {
-		if tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok {
-			return web.Fail(tooMany.On("email", "Terlalu banyak percobaan. Coba lagi beberapa saat."))
-		}
-
-		return web.Fail(err)
-	}
-
+	// auth.Validate allows five attempts a minute for each email and client
+	// network. It counts an attempt before checking the password, so parallel
+	// requests can't get past the limit.
 	user, err := auth.Validate[models.User](r, form.Email, form.Password)
+	if throttled(err) {
+		return web.Invalid("email", "Terlalu banyak percobaan. Coba lagi beberapa saat.")
+	}
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -63,9 +57,16 @@ func Store(r *web.Request) *web.Response {
 	if err := auth.Login(r, user, form.Remember); err != nil {
 		return web.Fail(err)
 	}
-	_ = rate.Clear(r, key)
 
 	return auth.RedirectIntendedRoute("dashboard")
+}
+
+// throttled reports whether err is the login limit's 429, which the page shows
+// in Indonesian as a field error.
+func throttled(err error) bool {
+	refused, ok := errors.AsType[*web.Error](err)
+
+	return ok && refused.Status == http.StatusTooManyRequests
 }
 
 func Destroy(r *web.Request) *web.Response {

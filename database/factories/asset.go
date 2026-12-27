@@ -17,4 +17,4 @@ var Asset = factory.New(func(fake *factory.Faker) models.Asset {
 		Status:      models.AssetOperational,
 		Criticality: models.CriticalityMedium,
 	}
-}).For("location", Location)
+}).For(Location, "location")

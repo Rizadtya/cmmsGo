@@ -24,7 +24,7 @@ var MaintenanceSchedule = factory.New(func(fake *factory.Faker) models.Maintenan
 		NextDueAt: scheduleStart,
 		IsActive:  true,
 	}
-}).For("location", Location).For("creator", User.State(AsAdmin))
+}).For(Location, "location").For(User.State(AsAdmin), "creator")
 
 func Weekly(_ *factory.Faker, s *models.MaintenanceSchedule) {
 	s.Frequency, s.IntervalDays = models.FreqWeekly, nil
