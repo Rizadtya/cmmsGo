@@ -1,0 +1,14 @@
+.env
+.env.*
+.git
+.github
+.kiro
+.agents
+node_modules
+public/build
+public/hot
+storage
+app
+app.exe
+catatan-app
+*.log
