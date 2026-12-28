@@ -4,6 +4,15 @@ import { cx, overlayMotion } from '@/components/ui/classes';
 import { usePresence } from '@/components/ui/motion';
 
 const CLOSE_MS = 150;
+const focusableSelector = [
+    'a[href]',
+    'button:not([disabled])',
+    'input:not([disabled]):not([type="hidden"])',
+    'textarea:not([disabled])',
+    'select:not([disabled])',
+    '[contenteditable="true"]',
+    '[tabindex]:not([tabindex="-1"])',
+].join(', ');
 
 interface Props {
     open: boolean;
@@ -58,8 +67,7 @@ function DialogView({
         return () => previous?.focus();
     }, [closing]);
 
-    // Stops the page behind the backdrop from scrolling while the dialog is open. The padding stands in for
-    // a classic (Windows) scrollbar so the page does not jump sideways when it disappears.
+    // Stops the page behind the backdrop from scrolling. Padding replaces a classic Windows scrollbar.
     useEffect(() => {
         if (closing) {
             return;
@@ -85,16 +93,20 @@ function DialogView({
         if (event.key !== 'Tab' || !dialogRef.current) {
             return;
         }
-        const focusable = dialogRef.current.querySelectorAll<HTMLElement>('button:not([disabled])');
+
+        const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(focusableSelector)).filter(
+            (element) => element.getClientRects().length > 0 && element.getAttribute('aria-hidden') !== 'true',
+        );
         if (focusable.length === 0) {
             return;
         }
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
+        const activeInside = document.activeElement !== null && dialogRef.current.contains(document.activeElement);
+        if (event.shiftKey && (document.activeElement === first || !activeInside)) {
             event.preventDefault();
             last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
+        } else if (!event.shiftKey && (document.activeElement === last || !activeInside)) {
             event.preventDefault();
             first.focus();
         }
@@ -109,7 +121,7 @@ function DialogView({
             <div
                 aria-hidden="true"
                 onClick={onCancel}
-                className={cx('absolute inset-0 bg-gray-900/50', overlayMotion, closing && 'opacity-0')}
+                className={cx('absolute inset-0 bg-slate-950/65', overlayMotion, closing && 'opacity-0')}
             />
             <div
                 ref={dialogRef}
@@ -118,15 +130,15 @@ function DialogView({
                 aria-labelledby={titleId}
                 aria-describedby={messageId}
                 className={cx(
-                    'relative w-full max-w-md rounded-lg bg-white p-6 shadow-xl motion-safe:starting:scale-95',
+                    'relative w-full max-w-md rounded-xl border border-border bg-surface p-6 text-ink shadow-xl motion-safe:starting:scale-95',
                     overlayMotion,
                     closing && 'opacity-0 motion-safe:scale-95',
                 )}
             >
-                <h2 id={titleId} className="text-lg font-semibold text-gray-900">
+                <h2 id={titleId} className="text-lg font-semibold text-ink">
                     {title}
                 </h2>
-                <div id={messageId} className="mt-2 text-sm text-gray-600">
+                <div id={messageId} className="mt-2 text-sm text-muted">
                     {message}
                 </div>
                 <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

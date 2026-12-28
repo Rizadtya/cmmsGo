@@ -1,11 +1,13 @@
 package bootstrap
 
 import (
+	"context"
 	"log/slog"
 
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
+	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/db/postgres"
 	"go.laravel.com/inertia"
@@ -15,6 +17,7 @@ import (
 	"app/database/migrations"
 	"app/database/schema"
 	"app/database/seeders"
+	"app/handlers/workorders"
 	"app/jobs"
 	"app/listeners"
 	"app/models"
@@ -22,6 +25,7 @@ import (
 	"app/resources"
 	"app/routes"
 	"app/services"
+	"app/support/navigationcounts"
 	"app/telemetry"
 )
 
@@ -76,15 +80,20 @@ func share(r *web.Request) (inertia.Props, error) {
 		can = policies.Permissions{}
 	}
 
-	var user any
-	if u := models.CurrentUser(r); u != nil {
-		user = SharedUser{ID: u.ID, Name: u.Name, Email: u.Email, Role: u.Role}
-	}
-
-	return inertia.Props{
+	props := inertia.Props{
 		"name":      config.From(r).App.Name,
 		"status":    r.Session().Get("status"),
-		"auth.user": user,
+		"auth.user": nil,
 		"auth.can":  can,
-	}, nil
+	}
+	if current := models.CurrentUser(r); current != nil {
+		user := *current
+		props["auth.user"] = SharedUser{ID: user.ID, Name: user.Name, Email: user.Email, Role: user.Role}
+		props["navigation_counts"] = inertia.Defer(func(ctx context.Context) (navigationcounts.Counts, error) {
+			today := date.TodayIn(ctx, workorders.WIB)
+			return navigationcounts.Load(ctx, &user, can, today)
+		}, "navigation").Rescue()
+	}
+
+	return props, nil
 }

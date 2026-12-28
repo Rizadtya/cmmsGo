@@ -14,7 +14,7 @@ function linkLabel(link: PaginationLink): string {
 }
 
 const base =
-    'inline-flex min-h-10 min-w-10 items-center justify-center rounded-md border px-3 text-sm font-medium tabular-nums';
+    'inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border px-3 text-sm font-medium tabular-nums';
 
 interface Props {
     paginator: Paginated<unknown>;
@@ -30,7 +30,7 @@ export default function Pagination({ paginator, preserveScroll = false }: Props)
     return (
         <nav aria-label="Navigasi halaman" className="flex flex-col items-center justify-between gap-3 sm:flex-row">
             {paginator.from !== null && paginator.to !== null && (
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-muted">
                     Menampilkan {paginator.from}–{paginator.to} dari {paginator.total}
                 </p>
             )}
@@ -42,7 +42,7 @@ export default function Pagination({ paginator, preserveScroll = false }: Props)
                             <li key={index}>
                                 <span
                                     aria-disabled="true"
-                                    className={cx(base, 'cursor-not-allowed border-gray-200 bg-gray-50 text-gray-500')}
+                                    className={cx(base, 'cursor-not-allowed border-border bg-subtle text-muted')}
                                 >
                                     {text}
                                 </span>
@@ -60,7 +60,7 @@ export default function Pagination({ paginator, preserveScroll = false }: Props)
                                     focusRing,
                                     link.active
                                         ? 'border-brand-700 bg-brand-700 text-white'
-                                        : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900',
+                                        : 'border-border bg-surface text-ink hover:bg-subtle',
                                 )}
                             >
                                 {text}

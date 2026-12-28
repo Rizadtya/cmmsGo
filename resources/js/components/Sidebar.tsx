@@ -1,12 +1,21 @@
 import { Link, usePage } from '@inertiajs/react';
 import { type KeyboardEvent as ReactKeyboardEvent, type RefObject, useEffect, useRef } from 'react';
-import { cx, focusRing, iconButtonClass } from '@/components/ui/classes';
+import { cx } from '@/components/ui/classes';
 import Icon, { type IconName } from '@/components/ui/Icon';
+import { formatNumber } from '@/lib/format';
+import { initials } from '@/lib/initials';
+import { label, roleLabels } from '@/lib/labels';
+
+interface MenuBadge {
+    count: number;
+    label: string;
+}
 
 interface MenuItem {
     href: string;
     label: string;
     icon: IconName;
+    badge?: MenuBadge;
 }
 
 interface MenuSection {
@@ -19,18 +28,34 @@ interface Props {
     onClose: () => void;
     /** The button that opened the drawer; focus goes back to it when the drawer closes. */
     returnFocusRef: RefObject<HTMLButtonElement | null>;
+    collapsed: boolean;
+    onToggleCollapse: () => void;
 }
 
 const focusableSelector = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const sidebarFocus =
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-100 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar';
+const sidebarButton = cx(
+    'inline-flex min-h-10 items-center rounded-lg text-sidebar-muted transition-colors duration-150 hover:bg-white/10 hover:text-sidebar-ink motion-reduce:transition-none',
+    sidebarFocus,
+);
 
 function isActive(url: string, href: string): boolean {
     const path = url.split(/[?#]/)[0];
     return path === href || path.startsWith(`${href}/`);
 }
 
-export default function Sidebar({ open, onClose, returnFocusRef }: Props) {
+function menuBadge(count: number | undefined, description: string): MenuBadge | undefined {
+    if (count === undefined || count <= 0) {
+        return undefined;
+    }
+    return { count, label: `${formatNumber(count)} ${description}` };
+}
+
+export default function Sidebar({ open, onClose, returnFocusRef, collapsed, onToggleCollapse }: Props) {
     const { props } = usePage();
     const can = props.auth?.can;
+    const user = props.auth?.user;
     const panelRef = useRef<HTMLDivElement>(null);
     const closeButtonRef = useRef<HTMLButtonElement>(null);
     const wasOpen = useRef(false);
@@ -54,7 +79,9 @@ export default function Sidebar({ open, onClose, returnFocusRef }: Props) {
         }
         if (wasOpen.current) {
             wasOpen.current = false;
-            returnFocusRef.current?.focus();
+            if (returnFocusRef.current && returnFocusRef.current.getClientRects().length > 0) {
+                returnFocusRef.current.focus();
+            }
         }
     }, [open, onClose, returnFocusRef]);
 
@@ -77,12 +104,23 @@ export default function Sidebar({ open, onClose, returnFocusRef }: Props) {
         }
     };
 
+    const counts = props.navigation_counts;
     const operations: MenuItem[] = [{ href: '/dashboard', label: 'Dashboard', icon: 'dashboard' }];
     if (can?.view_work_orders === true) {
-        operations.push({ href: '/work-orders', label: 'Work Order', icon: 'wrench' });
+        operations.push({
+            href: '/work-orders',
+            label: 'Work Order',
+            icon: 'wrench',
+            badge: menuBadge(counts?.overdue_work_orders, 'work order terlambat'),
+        });
     }
     if (can?.view_schedules === true) {
-        operations.push({ href: '/maintenance-schedules', label: 'Preventive Maintenance', icon: 'calendar' });
+        operations.push({
+            href: '/maintenance-schedules',
+            label: 'Preventive Maintenance',
+            icon: 'calendar',
+            badge: menuBadge(counts?.maintenance_due_soon, 'jadwal PM aktif jatuh tempo dalam tujuh hari'),
+        });
     }
     const administration: MenuItem[] = [];
     if (can?.view_reports === true) {
@@ -96,7 +134,12 @@ export default function Sidebar({ open, onClose, returnFocusRef }: Props) {
         { href: '/locations', label: 'Lokasi', icon: 'map-pin' },
     ];
     if (can?.view_spare_parts === true) {
-        masterData.push({ href: '/spare-parts', label: 'Suku cadang', icon: 'inbox' });
+        masterData.push({
+            href: '/spare-parts',
+            label: 'Suku cadang',
+            icon: 'inbox',
+            badge: menuBadge(counts?.low_stock_spare_parts, 'suku cadang dengan stok rendah'),
+        });
     }
     const sections: MenuSection[] = [
         { label: 'Operasional', items: operations },
@@ -107,11 +150,28 @@ export default function Sidebar({ open, onClose, returnFocusRef }: Props) {
 
     return (
         <>
-            <aside className="hidden border-r border-gray-200 bg-white lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-64 lg:flex-col">
-                <div className="flex h-16 shrink-0 items-center border-b border-gray-200 px-4">
-                    <Brand name={props.name} />
+            <aside
+                id="desktop-sidebar"
+                className={cx(
+                    'hidden border-r border-sidebar-border bg-sidebar text-sidebar-ink transition-[width] duration-200 ease-out motion-reduce:transition-none lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:flex-col',
+                    collapsed ? 'lg:w-20' : 'lg:w-64',
+                )}
+            >
+                <div
+                    className={cx(
+                        'flex h-16 shrink-0 items-center border-b border-sidebar-border',
+                        collapsed ? 'justify-center px-3' : 'px-4',
+                    )}
+                >
+                    <Brand name={props.name} compact={collapsed} />
                 </div>
-                <Menu sections={visibleSections} />
+                <Menu sections={visibleSections} collapsed={collapsed} idPrefix="desktop-menu" />
+                <SidebarFooter
+                    name={user?.name}
+                    role={user ? label(roleLabels, user.role) : undefined}
+                    collapsed={collapsed}
+                    onToggleCollapse={onToggleCollapse}
+                />
             </aside>
 
             <div
@@ -127,7 +187,7 @@ export default function Sidebar({ open, onClose, returnFocusRef }: Props) {
                     tabIndex={-1}
                     onClick={onClose}
                     className={cx(
-                        'absolute inset-0 size-full cursor-default bg-gray-900/50 transition-opacity duration-200 motion-reduce:transition-none',
+                        'absolute inset-0 size-full cursor-default bg-slate-950/65 transition-opacity duration-200 motion-reduce:transition-none',
                         open ? 'opacity-100' : 'opacity-0',
                     )}
                 />
@@ -139,57 +199,93 @@ export default function Sidebar({ open, onClose, returnFocusRef }: Props) {
                     aria-label="Menu navigasi"
                     onKeyDown={trapFocus}
                     className={cx(
-                        'relative flex h-full w-72 max-w-[85vw] flex-col bg-white shadow-xl transition-transform duration-200 ease-out motion-reduce:transition-none',
+                        'relative flex h-full w-72 max-w-[85vw] flex-col bg-sidebar text-sidebar-ink shadow-xl transition-transform duration-200 ease-out motion-reduce:transition-none',
                         open ? 'translate-x-0' : '-translate-x-full',
                     )}
                 >
-                    <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-gray-200 pr-2 pl-4">
+                    <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-sidebar-border pr-2 pl-4">
                         <Brand name={props.name} />
                         <button
                             ref={closeButtonRef}
                             type="button"
                             onClick={onClose}
                             aria-label="Tutup menu"
-                            className={cx(iconButtonClass, 'size-11')}
+                            className={cx(sidebarButton, 'size-11 justify-center')}
                         >
                             <Icon name="x" />
                         </button>
                     </div>
-                    <Menu sections={visibleSections} onSelect={onClose} />
+                    <Menu sections={visibleSections} idPrefix="mobile-menu" onSelect={onClose} />
+                    <SidebarFooter name={user?.name} role={user ? label(roleLabels, user.role) : undefined} />
                 </div>
             </div>
         </>
     );
 }
 
-function Brand({ name }: { name: string }) {
+function Brand({ name, compact = false }: { name: string; compact?: boolean }) {
+    const appName = name || 'CMMS';
     return (
-        <Link href="/dashboard" className={cx('flex min-h-11 min-w-0 items-center gap-2.5 rounded-md pr-2', focusRing)}>
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-brand-700 text-white">
+        <Link
+            href="/dashboard"
+            aria-label={compact ? `${appName} — Dashboard` : undefined}
+            title={compact ? appName : undefined}
+            className={cx(
+                'sidebar-brand flex min-h-11 min-w-0 items-center gap-2.5 rounded-lg',
+                compact ? 'justify-center' : 'pr-2',
+                sidebarFocus,
+            )}
+        >
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-100 text-brand-900">
                 <Icon name="wrench" size="sm" />
             </span>
-            <span className="truncate text-base font-semibold text-gray-900">{name || 'CMMS'}</span>
+            <span
+                className={cx(
+                    'sidebar-brand-label',
+                    compact ? 'sr-only' : 'truncate text-base font-semibold text-sidebar-ink',
+                )}
+            >
+                {appName}
+            </span>
         </Link>
     );
 }
 
-function Menu({ sections, onSelect }: { sections: MenuSection[]; onSelect?: () => void }) {
+function Menu({
+    sections,
+    collapsed = false,
+    idPrefix,
+    onSelect,
+}: {
+    sections: MenuSection[];
+    collapsed?: boolean;
+    idPrefix: string;
+    onSelect?: () => void;
+}) {
     const { url } = usePage();
 
     return (
-        <nav aria-label="Menu utama" className="flex-1 overflow-y-auto px-3 py-4">
-            <div className="flex flex-col gap-6">
+        <nav
+            aria-label="Menu utama"
+            className={cx('sidebar-menu flex-1 overflow-y-auto py-4', collapsed ? 'px-2' : 'px-3')}
+        >
+            <div className="flex flex-col gap-5">
                 {sections.map((section) => {
-                    const headingId = `menu-${section.label.toLowerCase().replace(/\s+/g, '-')}`;
+                    const headingId = `${idPrefix}-${section.label.toLowerCase().replace(/\s+/g, '-')}`;
                     return (
                         <div key={section.label}>
                             <p
                                 id={headingId}
-                                className="px-3 pb-2 text-xs font-semibold tracking-wide text-gray-500 uppercase"
+                                className={cx(
+                                    'sidebar-section-label',
+                                    collapsed
+                                        ? 'sr-only'
+                                        : 'px-3 pb-2 text-xs font-semibold tracking-wide text-sidebar-muted uppercase',
+                                )}
                             >
                                 {section.label}
                             </p>
-                            <ul aria-labelledby={headingId} className="flex flex-col gap-0.5">
+                            <ul aria-labelledby={headingId} className="flex flex-col gap-1">
                                 {section.items.map((item) => {
                                     const active = isActive(url, item.href);
                                     return (
@@ -198,28 +294,54 @@ function Menu({ sections, onSelect }: { sections: MenuSection[]; onSelect?: () =
                                                 href={item.href}
                                                 onClick={onSelect}
                                                 aria-current={active ? 'page' : undefined}
+                                                aria-label={
+                                                    item.badge ? `${item.label}, ${item.badge.label}` : undefined
+                                                }
+                                                title={
+                                                    collapsed
+                                                        ? item.badge
+                                                            ? `${item.label} · ${item.badge.label}`
+                                                            : item.label
+                                                        : undefined
+                                                }
                                                 className={cx(
-                                                    'relative flex min-h-11 items-center gap-3 rounded-md px-3 text-sm lg:min-h-10',
-                                                    focusRing,
-                                                    // Same weight for active and idle so long labels such as
-                                                    // "Preventive Maintenance" are not cut off when selected.
-                                                    'font-medium',
+                                                    'sidebar-nav-link relative flex min-h-11 items-center rounded-lg text-sm font-medium transition-colors duration-150 motion-reduce:transition-none lg:min-h-10',
+                                                    collapsed ? 'justify-center px-2' : 'gap-3 px-3',
+                                                    sidebarFocus,
                                                     active
-                                                        ? 'bg-brand-50 text-brand-800'
-                                                        : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900',
+                                                        ? 'bg-selected text-selected-ink shadow-sm'
+                                                        : 'text-sidebar-muted hover:bg-white/10 hover:text-sidebar-ink',
                                                 )}
                                             >
-                                                {active && (
+                                                {active && !collapsed && (
                                                     <span
                                                         aria-hidden="true"
-                                                        className="absolute inset-y-2 left-0 w-1 rounded-r bg-brand-700"
+                                                        className="sidebar-active-marker absolute inset-y-2 left-0 w-1 rounded-r bg-brand-700"
                                                     />
                                                 )}
                                                 <Icon
                                                     name={item.icon}
-                                                    className={active ? 'text-brand-700' : 'text-gray-500'}
+                                                    className={active ? 'text-selected-ink' : 'text-sidebar-muted'}
                                                 />
-                                                <span className="truncate">{item.label}</span>
+                                                <span
+                                                    className={cx(
+                                                        'sidebar-nav-label',
+                                                        collapsed ? 'sr-only' : 'truncate',
+                                                    )}
+                                                >
+                                                    {item.label}
+                                                </span>
+                                                {item.badge && (
+                                                    <span
+                                                        aria-hidden="true"
+                                                        className={cx(
+                                                            'inline-flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-[0.6875rem] leading-none font-semibold text-white tabular-nums dark:bg-red-500 dark:text-gray-950',
+                                                            collapsed ? 'absolute top-1 right-1 px-1' : 'ml-auto',
+                                                        )}
+                                                    >
+                                                        {item.badge.count > 99 ? '99+' : formatNumber(item.badge.count)}
+                                                    </span>
+                                                )}
                                             </Link>
                                         </li>
                                     );
@@ -230,5 +352,60 @@ function Menu({ sections, onSelect }: { sections: MenuSection[]; onSelect?: () =
                 })}
             </div>
         </nav>
+    );
+}
+
+function SidebarFooter({
+    name,
+    role,
+    collapsed = false,
+    onToggleCollapse,
+}: {
+    name?: string;
+    role?: string;
+    collapsed?: boolean;
+    onToggleCollapse?: () => void;
+}) {
+    return (
+        <div className={cx('sidebar-footer shrink-0 border-t border-sidebar-border p-3', collapsed && 'px-2')}>
+            {name && role && (
+                <div
+                    title={collapsed ? `${name} · ${role}` : undefined}
+                    className={cx(
+                        'sidebar-profile flex min-w-0 items-center',
+                        collapsed ? 'justify-center' : 'gap-3 px-2 py-2',
+                    )}
+                >
+                    <span
+                        aria-hidden="true"
+                        className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-sm font-semibold text-sidebar-ink"
+                    >
+                        {initials(name)}
+                    </span>
+                    <span className={cx('sidebar-profile-copy', collapsed ? 'sr-only' : 'min-w-0')}>
+                        <span className="block truncate text-sm font-medium text-sidebar-ink">{name}</span>
+                        <span className="block truncate text-xs text-sidebar-muted">{role}</span>
+                    </span>
+                </div>
+            )}
+            {onToggleCollapse && (
+                <button
+                    type="button"
+                    onClick={onToggleCollapse}
+                    aria-controls="desktop-sidebar"
+                    aria-expanded={!collapsed}
+                    aria-label={collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'}
+                    title={collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'}
+                    className={cx(
+                        sidebarButton,
+                        'sidebar-collapse-button mt-2 w-full',
+                        collapsed ? 'justify-center px-2' : 'gap-3 px-3',
+                    )}
+                >
+                    <Icon name={collapsed ? 'chevron-right' : 'chevron-left'} size="sm" />
+                    <span className={cx('sidebar-collapse-label', collapsed && 'sr-only')}>Ciutkan sidebar</span>
+                </button>
+            )}
+        </div>
     );
 }

@@ -1,5 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import { type FormEvent, useId, useMemo, useState } from 'react';
+import AssetPreview, { assetOptionLabel } from '@/components/assets/AssetPreview';
 import FormField, { errorId, hintId } from '@/components/FormField';
 import Alert from '@/components/ui/Alert';
 import Button from '@/components/ui/Button';
@@ -33,10 +34,6 @@ const hints = {
     checklist: 'Satu butir per baris.',
 };
 
-function assetLabel(asset: AssetOption): string {
-    return `${asset.asset_code} — ${asset.name}`;
-}
-
 export default function ScheduleForm({ schedule, assets, locations, technicians, options }: ScheduleFormProps) {
     const editing = schedule !== null;
     const { data, setData, transform, post, put, processing, errors } = useForm({
@@ -59,14 +56,23 @@ export default function ScheduleForm({ schedule, assets, locations, technicians,
         () => (data.asset_id === '' ? null : (assets.find((asset) => asset.id === data.asset_id) ?? null)),
         [assets, data.asset_id],
     );
-    const [query, setQuery] = useState(() => (selectedAsset ? assetLabel(selectedAsset) : ''));
+    const selectedLocation = useMemo(
+        () =>
+            selectedAsset === null
+                ? null
+                : (nodes.find(({ location }) => location.id === selectedAsset.location_id)?.location ?? null),
+        [nodes, selectedAsset],
+    );
+    const [query, setQuery] = useState(() => (selectedAsset ? assetOptionLabel(selectedAsset) : ''));
 
     const suggestions = useMemo(() => {
         const needle = query.trim().toLowerCase();
         if (selectedAsset || needle === '') {
             return [];
         }
-        return assets.filter((asset) => assetLabel(asset).toLowerCase().includes(needle)).slice(0, maxSuggestions);
+        return assets
+            .filter((asset) => assetOptionLabel(asset).toLowerCase().includes(needle))
+            .slice(0, maxSuggestions);
     }, [assets, query, selectedAsset]);
 
     const isCustom = data.frequency === 'custom';
@@ -105,18 +111,18 @@ export default function ScheduleForm({ schedule, assets, locations, technicians,
     function onQueryChange(value: string) {
         setQuery(value);
         if (data.asset_id !== '') {
-            setData('asset_id', '');
+            setData((current) => ({ ...current, asset_id: '', location_id: '' }));
         }
     }
 
     function chooseAsset(asset: AssetOption) {
-        setQuery(assetLabel(asset));
+        setQuery(assetOptionLabel(asset));
         setData((current) => ({ ...current, asset_id: asset.id, location_id: asset.location_id }));
     }
 
     function clearAsset() {
         setQuery('');
-        setData('asset_id', '');
+        setData((current) => ({ ...current, asset_id: '', location_id: '' }));
     }
 
     /** Points at the message FormField renders under the control: the error, else the hint. */
@@ -217,7 +223,7 @@ export default function ScheduleForm({ schedule, assets, locations, technicians,
                                                     'focus-visible:ring-inset focus-visible:ring-offset-0',
                                                 )}
                                             >
-                                                {assetLabel(asset)}
+                                                {assetOptionLabel(asset)}
                                             </button>
                                         </li>
                                     ))}
@@ -229,15 +235,13 @@ export default function ScheduleForm({ schedule, assets, locations, technicians,
                                 </p>
                             )}
                             {selectedAsset && (
-                                <div className="flex flex-col gap-2 rounded-md border border-gray-200 bg-gray-50 p-3 sm:flex-row sm:items-center sm:justify-between">
-                                    <p className="min-w-0 text-sm break-words text-gray-700">
-                                        <span className="text-gray-600">Aset dipilih: </span>
-                                        <span className="font-medium text-gray-900">{assetLabel(selectedAsset)}</span>
-                                    </p>
+                                <div className="flex flex-col gap-2">
+                                    <AssetPreview asset={selectedAsset} location={selectedLocation} />
                                     <Button
                                         variant="secondary"
                                         onClick={clearAsset}
                                         leadingIcon={<Icon name="x" size="sm" />}
+                                        className="self-start"
                                     >
                                         Hapus pilihan
                                     </Button>

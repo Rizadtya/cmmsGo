@@ -10,10 +10,12 @@ import (
 	"go.laravel.com/auth"
 	"go.laravel.com/broadcast"
 	"go.laravel.com/date"
+	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/pagination"
 	"go.laravel.com/storage"
+	"go.laravel.com/urls"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -80,16 +82,71 @@ func (f *Input) Rules(r *web.Request) (validation.Rules, error) {
 	), nil
 }
 
+type CreateQuery struct {
+	AssetID int64 `json:"asset_id"`
+}
+
+func (q *CreateQuery) Rules() validation.Rules {
+	return validation.For(q,
+		rule.Field(&q.AssetID, rule.Min(1)),
+	)
+}
+
+type WorkOrderView string
+
+const (
+	ViewActive             WorkOrderView = "active"
+	ViewOverdue            WorkOrderView = "overdue"
+	ViewCompletedThisMonth WorkOrderView = "completed_this_month"
+	ViewMTTRThisMonth      WorkOrderView = "mttr_this_month"
+	ViewAttention          WorkOrderView = "attention"
+	ViewUnassigned         WorkOrderView = "unassigned"
+)
+
+var workOrderViews = []WorkOrderView{
+	ViewActive,
+	ViewOverdue,
+	ViewCompletedThisMonth,
+	ViewMTTRThisMonth,
+	ViewAttention,
+	ViewUnassigned,
+}
+
+type SortKey string
+type SortDirection string
+
+const (
+	SortPriority     SortKey = "priority"
+	SortStatus       SortKey = "status"
+	SortDueDate      SortKey = "due_date"
+	SortCreatedAt    SortKey = "created_at"
+	SortTicketNumber SortKey = "ticket_number"
+
+	DirectionAsc  SortDirection = "asc"
+	DirectionDesc SortDirection = "desc"
+)
+
+var workOrderSortKeys = []SortKey{
+	SortPriority,
+	SortStatus,
+	SortDueDate,
+	SortCreatedAt,
+	SortTicketNumber,
+}
+
 // Filters are the list query parameters. Invalid values are dropped by
-// r.QueryInto and fall back to their zero value.
+// r.QueryInto and keep the starting value supplied by the handler.
 type Filters struct {
 	Q           string                 `json:"q"`
+	View        WorkOrderView          `json:"view"`
 	Status      models.WorkOrderStatus `json:"status"`
 	Priority    models.Priority        `json:"priority"`
 	Type        models.WorkOrderType   `json:"type"`
 	AssignedTo  int64                  `json:"assigned_to"`
 	CreatedFrom *date.Date             `json:"created_from"`
 	CreatedTo   *date.Date             `json:"created_to"`
+	Sort        SortKey                `json:"sort"`
+	Direction   SortDirection          `json:"direction"`
 	Page        int                    `json:"page"`
 }
 
@@ -97,12 +154,15 @@ func (f *Filters) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Page, rule.Min(1)),
 		rule.Field(&f.Q, rule.Max(100)),
+		rule.Field(&f.View, rule.In(workOrderViews...)),
 		rule.Field(&f.Status, rule.In(models.WorkOrderStatuses...)),
 		rule.Field(&f.Priority, rule.In(models.Priorities...)),
 		rule.Field(&f.Type, rule.In(models.WorkOrderTypes...)),
 		rule.Field(&f.AssignedTo, rule.Min(1)),
 		rule.Field(&f.CreatedFrom, rule.Date),
 		rule.Field(&f.CreatedTo, rule.Date),
+		rule.Field(&f.Sort, rule.In(workOrderSortKeys...)),
+		rule.Field(&f.Direction, rule.In(DirectionAsc, DirectionDesc)),
 	)
 }
 
@@ -180,19 +240,44 @@ type IndexPage struct {
 
 func (IndexPage) Component() string { return "WorkOrders/Index" }
 
-// AssetOption lists a reportable asset on the create form.
+// AssetOption is the safe asset shape shared by work order and maintenance schedule forms.
 type AssetOption struct {
-	ID         int64  `json:"id"`
-	AssetCode  string `json:"asset_code"`
-	Name       string `json:"name"`
-	LocationID int64  `json:"location_id"`
+	ID          int64              `json:"id"`
+	AssetCode   string             `json:"asset_code"`
+	Name        string             `json:"name"`
+	LocationID  int64              `json:"location_id"`
+	Category    string             `json:"category"`
+	Status      models.AssetStatus `json:"status"`
+	Criticality models.Criticality `json:"criticality"`
+	PhotoURL    *string            `json:"photo_url"`
+}
+
+// AssetOptions maps assets to a narrow form DTO and exposes only a policy-protected photo URL.
+func AssetOptions(ctx context.Context, assets []models.Asset) ([]AssetOption, error) {
+	options := make([]AssetOption, 0, len(assets))
+	for _, asset := range assets {
+		option := AssetOption{
+			ID: asset.ID, AssetCode: asset.AssetCode, Name: asset.Name, LocationID: asset.LocationID,
+			Category: asset.Category, Status: asset.Status, Criticality: asset.Criticality,
+		}
+		if asset.PhotoPath != nil && *asset.PhotoPath != "" {
+			photoURL, err := urls.Route(ctx, "assets.photo.show", "asset", asset.ID)
+			if err != nil {
+				return nil, err
+			}
+			option.PhotoURL = &photoURL
+		}
+		options = append(options, option)
+	}
+	return options, nil
 }
 
 type CreatePage struct {
-	Assets        []AssetOption     `json:"assets"`
-	Locations     []models.Location `json:"locations"`
-	Options       Options           `json:"options"`
-	CanChooseType bool              `json:"can_choose_type"`
+	Assets          []AssetOption     `json:"assets"`
+	Locations       []models.Location `json:"locations"`
+	Options         Options           `json:"options"`
+	CanChooseType   bool              `json:"can_choose_type"`
+	SelectedAssetID *int64            `json:"selected_asset_id"`
 }
 
 func (CreatePage) Component() string { return "WorkOrders/Create" }
@@ -202,10 +287,16 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	filters := Filters{Page: 1}
+	filters := Filters{Page: 1, Sort: SortCreatedAt, Direction: DirectionDesc}
 	if err := r.QueryInto(&filters); err != nil {
 		return web.Fail(err)
 	}
+	direction, err := db.ParseDirection(string(filters.Direction))
+	if err != nil {
+		return web.Fail(err)
+	}
+	filters.Direction = SortDirection(direction.String())
+
 	user := models.CurrentUser(r)
 	manage, err := auth.Can(r, policies.ManageWorkOrders())
 	if err != nil {
@@ -218,9 +309,10 @@ func Index(r *web.Request) *web.Response {
 		filters.CreatedFrom, filters.CreatedTo = filters.CreatedTo, filters.CreatedFrom
 	}
 
-	query := applyFilters(VisibleTo(user, model.Query[models.WorkOrder]()), filters).
-		With("asset").With("location").With("assignee").
-		OrderByDesc("created_at").OrderByDesc("id")
+	today := date.TodayIn(r, WIB)
+	query := applyView(VisibleTo(user, model.Query[models.WorkOrder]()), filters.View, today)
+	query = applyFilters(query, filters).With("asset").With("location").With("assignee")
+	query = applySort(query, filters.Sort, direction)
 	pg := r.Page(perPage)
 
 	page := IndexPage{
@@ -230,7 +322,7 @@ func Index(r *web.Request) *web.Response {
 			return paginate(ctx, query, pg)
 		}).LiveOn(ListChannel(user), events.WorkOrderCreated{}, events.WorkOrderAssigned{},
 			events.WorkOrderStatusUpdated{}, events.WorkOrderUpdated{}).Throttle(2 * time.Second),
-		// Rescue keeps the list up when the count query fails; the client shows its error state.
+		// Rescue keeps the list and status controls available when the count query fails.
 		StatusCounts: inertia.Defer(func(ctx context.Context) (map[models.WorkOrderStatus]int, error) {
 			return statusCounts(ctx, VisibleTo(user, model.Query[models.WorkOrder]()))
 		}).Rescue(),
@@ -258,6 +350,38 @@ func ListChannel(u *models.User) broadcast.Channel {
 		return broadcast.Private("work-orders")
 	}
 	return broadcast.Private(fmt.Sprintf("users.%d.work-orders", u.ID))
+}
+
+func applyView(q *model.Builder[models.WorkOrder], view WorkOrderView, today date.Date) *model.Builder[models.WorkOrder] {
+	nonterminal := []models.WorkOrderStatus{models.StatusCompleted, models.StatusCancelled}
+	monthStart := date.Date{Year: today.Year, Month: today.Month, Day: 1}
+	monthEnd := monthStart.AddMonths(1)
+
+	switch view {
+	case ViewActive:
+		return q.WhereNotIn("status", nonterminal)
+	case ViewOverdue:
+		return q.WhereNotIn("status", nonterminal).WhereLt("due_date", today)
+	case ViewCompletedThisMonth:
+		return q.WhereEq("status", models.StatusCompleted).
+			WhereGe("completed_at", monthStart.In(WIB)).
+			WhereLt("completed_at", monthEnd.In(WIB))
+	case ViewMTTRThisMonth:
+		return q.WhereEq("type", models.TypeCorrective).
+			WhereEq("status", models.StatusCompleted).
+			WhereNotNull("started_at").
+			WhereGe("completed_at", monthStart.In(WIB)).
+			WhereLt("completed_at", monthEnd.In(WIB))
+	case ViewAttention:
+		return q.WhereNotIn("status", nonterminal).
+			WhereGroup(func(g *model.Builder[models.WorkOrder]) *model.Builder[models.WorkOrder] {
+				return g.WhereLt("due_date", today).OrWhereEq("priority", models.PriorityUrgent)
+			})
+	case ViewUnassigned:
+		return q.WhereNotIn("status", nonterminal).WhereNull("assigned_to")
+	default:
+		return q
+	}
 }
 
 func applyFilters(q *model.Builder[models.WorkOrder], f Filters) *model.Builder[models.WorkOrder] {
@@ -292,6 +416,38 @@ func applyFilters(q *model.Builder[models.WorkOrder], f Filters) *model.Builder[
 		})
 	}
 	return q
+}
+
+func applySort(q *model.Builder[models.WorkOrder], sort SortKey, direction db.Direction) *model.Builder[models.WorkOrder] {
+	if direction == db.Desc {
+		switch sort {
+		case SortPriority:
+			q = q.OrderByRaw("CASE priority WHEN 'low' THEN 0 WHEN 'medium' THEN 1 WHEN 'high' THEN 2 WHEN 'urgent' THEN 3 ELSE -1 END DESC")
+		case SortStatus:
+			q = q.OrderByRaw("CASE status WHEN 'open' THEN 0 WHEN 'assigned' THEN 1 WHEN 'in_progress' THEN 2 WHEN 'on_hold' THEN 3 WHEN 'completed' THEN 4 WHEN 'cancelled' THEN 5 ELSE -1 END DESC")
+		case SortDueDate:
+			q = q.OrderByRaw("due_date DESC NULLS LAST")
+		case SortTicketNumber:
+			q = q.OrderByRaw("substring(ticket_number from 4 for 6) DESC, substring(ticket_number from 11)::bigint DESC")
+		default:
+			q = q.OrderByDesc("created_at")
+		}
+		return q.OrderByDesc("id")
+	}
+
+	switch sort {
+	case SortPriority:
+		q = q.OrderByRaw("CASE priority WHEN 'low' THEN 0 WHEN 'medium' THEN 1 WHEN 'high' THEN 2 WHEN 'urgent' THEN 3 ELSE 4 END ASC")
+	case SortStatus:
+		q = q.OrderByRaw("CASE status WHEN 'open' THEN 0 WHEN 'assigned' THEN 1 WHEN 'in_progress' THEN 2 WHEN 'on_hold' THEN 3 WHEN 'completed' THEN 4 WHEN 'cancelled' THEN 5 ELSE 6 END ASC")
+	case SortDueDate:
+		q = q.OrderByRaw("due_date ASC NULLS LAST")
+	case SortTicketNumber:
+		q = q.OrderByRaw("substring(ticket_number from 4 for 6) ASC, substring(ticket_number from 11)::bigint ASC")
+	default:
+		q = q.OrderBy("created_at")
+	}
+	return q.OrderBy("id")
 }
 
 // paginate clamps a page number past the end to the last page.
@@ -352,6 +508,13 @@ func Create(r *web.Request) *web.Response {
 	if err := auth.Authorize(r, policies.CreateWorkOrder()); err != nil {
 		return web.Fail(err)
 	}
+	if err := auth.Authorize(r, policies.ViewAnyAsset()); err != nil {
+		return web.Fail(err)
+	}
+	query, err := r.Query[CreateQuery]()
+	if err != nil {
+		return web.Fail(err)
+	}
 
 	assets, err := model.Query[models.Asset]().
 		WhereNotIn("status", []models.AssetStatus{models.AssetRetired}).
@@ -369,13 +532,22 @@ func Create(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	options := make([]AssetOption, 0, len(assets))
-	for _, a := range assets {
-		options = append(options, AssetOption{ID: a.ID, AssetCode: a.AssetCode, Name: a.Name, LocationID: a.LocationID})
+	options, err := AssetOptions(r, assets)
+	if err != nil {
+		return web.Fail(err)
+	}
+	var selectedAssetID *int64
+	for _, asset := range options {
+		if query.AssetID == asset.ID {
+			id := asset.ID
+			selectedAssetID = &id
+			break
+		}
 	}
 
 	return inertia.RenderPage(CreatePage{
 		Assets: options, Locations: locations, Options: newOptions(), CanChooseType: canChooseType,
+		SelectedAssetID: selectedAssetID,
 	})
 }
 

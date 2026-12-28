@@ -4,7 +4,6 @@ import Card from '@/components/ui/Card';
 import { cx, focusRing } from '@/components/ui/classes';
 import EmptyState from '@/components/ui/EmptyState';
 import Icon from '@/components/ui/Icon';
-import LinkButton from '@/components/ui/LinkButton';
 import { formatDate, formatNumber } from '@/lib/format';
 import type { DashboardWorkList, WorkOrderRow } from '@/types';
 
@@ -26,24 +25,24 @@ export default function WorkOrderList({ list, emptyTitle, emptyDescription, show
 
     return (
         <>
-            <ul className="divide-y divide-gray-200">
+            <ul className="divide-y divide-border">
                 {list.items.map((row) => (
                     <li key={row.id}>
                         <Link
                             href={`/work-orders/${row.id}`}
                             className={cx(
-                                'flex flex-col gap-2 px-4 py-3 hover:bg-gray-50 focus-visible:ring-inset sm:flex-row sm:items-center sm:justify-between sm:gap-4 md:px-6',
+                                'flex flex-col gap-3 px-4 py-3 transition-colors duration-150 hover:bg-subtle focus-visible:ring-inset motion-reduce:transition-none sm:flex-row sm:items-center sm:justify-between sm:gap-4 md:px-6',
                                 focusRing,
                             )}
                         >
                             <span className="min-w-0">
-                                <span className="block truncate text-sm font-semibold text-gray-900" title={row.title}>
+                                <span className="block truncate text-sm font-semibold text-ink" title={row.title}>
                                     {row.title}
                                 </span>
-                                <span className="mt-0.5 block text-sm text-gray-600">
+                                <span className="mt-1 block text-sm text-muted">
                                     <span className="font-mono text-xs tabular-nums">{row.ticket_number}</span>
                                     {' · '}
-                                    {row.asset?.name ?? row.location?.name}
+                                    {row.asset?.name ?? row.location?.name ?? 'Aset/lokasi belum ditetapkan'}
                                     {showAssignee && ` · ${row.assignee?.name ?? 'Belum ditugaskan'}`}
                                 </span>
                             </span>
@@ -53,7 +52,7 @@ export default function WorkOrderList({ list, emptyTitle, emptyDescription, show
                 ))}
             </ul>
             {hidden > 0 && (
-                <p className="border-t border-gray-200 px-4 py-3 text-sm text-gray-600 md:px-6">
+                <p className="border-t border-border px-4 py-3 text-sm text-muted md:px-6">
                     {formatNumber(hidden)} lainnya tidak ditampilkan.
                 </p>
             )}
@@ -65,7 +64,7 @@ function Meta({ row }: { row: WorkOrderRow }) {
     return (
         <span className="flex shrink-0 flex-wrap items-center gap-1.5">
             {row.due_date && (
-                <span className={cx('mr-1 text-sm', row.is_overdue ? 'font-medium text-red-700' : 'text-gray-600')}>
+                <span className={cx('mr-1 text-sm', row.is_overdue ? 'font-medium text-status-danger' : 'text-muted')}>
                     Tenggat {formatDate(row.due_date)}
                 </span>
             )}
@@ -80,30 +79,35 @@ function Meta({ row }: { row: WorkOrderRow }) {
     );
 }
 
-/** The card around a list, with a link to the full, unfiltered work order page. */
+/** The card around a dashboard list, with an exact link to its role-specific full view. */
 export function WorkListCard({
     title,
     description,
     linkLabel,
+    linkHref,
     children,
 }: {
     title: string;
     description: string;
     linkLabel: string;
+    linkHref: string;
     children: React.ReactNode;
 }) {
     return (
-        <Card
-            padding="none"
-            title={title}
-            description={description}
-            actions={
-                <LinkButton href="/work-orders" variant="secondary" leadingIcon={<Icon name="wrench" size="sm" />}>
-                    {linkLabel}
-                </LinkButton>
-            }
-        >
+        <Card padding="none" title={title} description={description}>
             {children}
+            <div className="border-t border-border px-4 py-3 md:px-6">
+                <Link
+                    href={linkHref}
+                    className={cx(
+                        'inline-flex min-h-10 items-center gap-1 rounded-lg text-sm font-semibold text-selected-ink hover:underline hover:underline-offset-4',
+                        focusRing,
+                    )}
+                >
+                    {linkLabel}
+                    <Icon name="chevron-right" size="sm" />
+                </Link>
+            </div>
         </Card>
     );
 }

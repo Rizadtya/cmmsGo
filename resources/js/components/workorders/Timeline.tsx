@@ -138,14 +138,16 @@ export default function Timeline({ timeline, technicians = [] }: Props) {
                                 {!last && (
                                     <span
                                         aria-hidden="true"
-                                        className="absolute top-8 bottom-0 left-4 w-px -translate-x-1/2 bg-gray-200"
+                                        className="absolute top-8 bottom-0 left-4 w-px -translate-x-1/2 bg-border"
                                     />
                                 )}
                                 <span
                                     aria-hidden="true"
                                     className={cx(
-                                        'relative flex size-8 shrink-0 items-center justify-center rounded-full ring-4 ring-white',
-                                        rejected ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600',
+                                        'relative flex size-8 shrink-0 items-center justify-center rounded-full ring-4 ring-surface',
+                                        rejected
+                                            ? 'bg-red-100 text-red-700 dark:bg-red-950/70 dark:text-red-200'
+                                            : 'bg-subtle text-muted',
                                     )}
                                 >
                                     <Icon name={actionIcons[entry.action] ?? 'info'} size="sm" />
@@ -153,7 +155,9 @@ export default function Timeline({ timeline, technicians = [] }: Props) {
                                 <div
                                     className={cx(
                                         'min-w-0 flex-1',
-                                        rejected ? 'rounded-md border border-red-200 bg-red-50 px-3 py-2' : 'pt-1',
+                                        rejected
+                                            ? 'rounded-lg border border-red-200 bg-red-50 px-3 py-2 dark:border-red-900 dark:bg-red-950/50'
+                                            : 'pt-1',
                                     )}
                                 >
                                     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">

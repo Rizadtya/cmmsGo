@@ -34,20 +34,18 @@ export default function Card({
     const hasHeader = title !== undefined || description !== undefined || actions !== undefined;
 
     return (
-        <section className={cx('rounded-lg border border-gray-200 bg-white', className)}>
+        <section className={cx('rounded-xl border border-border bg-surface shadow-xs', className)}>
             {hasHeader && (
                 <header
                     className={cx(
                         'flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between',
-                        padding === 'none' ? 'border-b border-gray-200 p-4' : paddings[padding],
+                        padding === 'none' ? 'border-b border-border p-4' : paddings[padding],
                         padding !== 'none' && children !== undefined && 'pb-0 md:pb-0',
                     )}
                 >
                     <div className="min-w-0">
-                        {title !== undefined && (
-                            <Heading className="text-base font-semibold text-gray-900">{title}</Heading>
-                        )}
-                        {description !== undefined && <p className="mt-1 text-sm text-gray-600">{description}</p>}
+                        {title !== undefined && <Heading className="text-lg font-semibold text-ink">{title}</Heading>}
+                        {description !== undefined && <p className="mt-1 text-sm text-muted">{description}</p>}
                     </div>
                     {actions !== undefined && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
                 </header>

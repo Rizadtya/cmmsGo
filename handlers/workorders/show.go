@@ -57,6 +57,8 @@ type SparePartOption struct {
 	Name       string `json:"name"`
 	Unit       string `json:"unit"`
 	Stock      int    `json:"stock"`
+	MinStock   int    `json:"min_stock"`
+	LowStock   bool   `json:"low_stock"`
 }
 
 // AssetHold summarizes asset_status_before/applied, which never leave the
@@ -242,7 +244,10 @@ func sparePartData(r *web.Request, ctx context.Context, wo *models.WorkOrder, ca
 	}
 	options := make([]SparePartOption, 0, len(parts))
 	for _, p := range parts {
-		options = append(options, SparePartOption{ID: p.ID, PartNumber: p.PartNumber, Name: p.Name, Unit: p.Unit, Stock: p.Stock})
+		options = append(options, SparePartOption{
+			ID: p.ID, PartNumber: p.PartNumber, Name: p.Name, Unit: p.Unit,
+			Stock: p.Stock, MinStock: p.MinStock, LowStock: p.LowStock(),
+		})
 	}
 	return rows, options, nil
 }

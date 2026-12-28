@@ -158,12 +158,9 @@ func kpi(ctx context.Context, user *models.User, seeSchedules bool) (Kpi, error)
 	}
 
 	if seeSchedules {
-		q := model.Query[models.MaintenanceSchedule]().
+		q := policies.ScopeMaintenanceSchedules(user, model.Query[models.MaintenanceSchedule]()).
 			WhereEq("is_active", true).
 			Where("next_due_at", "<=", today.AddDays(pmDueSoonDays))
-		if user.Role == models.RoleTechnician {
-			q = q.WhereEq("assignee_id", user.ID)
-		}
 		n, err := q.Count(ctx)
 		if err != nil {
 			return Kpi{}, err

@@ -43,6 +43,7 @@ interface ListConfig {
     title: string;
     description: string;
     linkLabel: string;
+    linkHref: string;
     emptyTitle: string;
     emptyDescription: string;
     showAssignee?: boolean;
@@ -66,7 +67,8 @@ function contextFor(can: Permissions): Context {
                 name: 'attention',
                 title: 'Perlu perhatian',
                 description: 'Work order yang terlambat atau berprioritas darurat dan belum selesai.',
-                linkLabel: 'Semua work order',
+                linkLabel: 'Lihat semua yang perlu perhatian',
+                linkHref: '/work-orders?view=attention',
                 emptyTitle: 'Tidak ada yang perlu perhatian.',
                 emptyDescription: 'Belum ada work order terlambat atau darurat.',
                 showAssignee: true,
@@ -93,9 +95,10 @@ function contextFor(can: Permissions): Context {
             scope: 'Ditugaskan kepada Anda',
             list: {
                 name: 'my_work',
-                title: 'Pekerjaan saya hari ini',
+                title: 'Pekerjaan aktif saya',
                 description: 'Semua pekerjaan Anda yang belum selesai, paling mendesak di atas.',
-                linkLabel: 'Semua pekerjaan',
+                linkLabel: 'Lihat semua pekerjaan aktif',
+                linkHref: '/work-orders?view=active',
                 emptyTitle: 'Tidak ada pekerjaan terbuka.',
                 emptyDescription: 'Work order yang ditugaskan kepada Anda akan muncul di sini.',
             },
@@ -125,7 +128,8 @@ function contextFor(can: Permissions): Context {
                 name: 'recent_reports',
                 title: 'Laporan terbaru Anda',
                 description: 'Hingga lima laporan terbaru beserta statusnya.',
-                linkLabel: 'Semua laporan',
+                linkLabel: 'Lihat semua laporan',
+                linkHref: '/work-orders',
                 emptyTitle: 'Anda belum membuat laporan.',
                 emptyDescription: 'Gunakan tombol Laporkan kerusakan di atas untuk membuat yang pertama.',
             },
@@ -151,11 +155,23 @@ export default function Dashboard(props: Props) {
     return (
         <>
             <Head title="Dashboard" />
-            <PageHeader title={`Halo, ${user_name}`} description={context.description} actions={context.actions} />
+            <PageHeader
+                className="rounded-xl border border-border bg-linear-to-br from-surface via-surface to-selected/70 p-4 shadow-xs sm:p-6 dark:to-selected/50"
+                title={
+                    <span className="block">
+                        <span className="block text-xs font-semibold tracking-[0.16em] text-selected-ink uppercase">
+                            Pusat kendali pemeliharaan
+                        </span>
+                        <span className="mt-2 block">Halo, {user_name}</span>
+                    </span>
+                }
+                description={context.description}
+                actions={context.actions}
+            />
 
-            <div className="flex flex-col gap-8">
+            <div className="flex flex-col gap-6">
                 <section aria-labelledby="kpi-heading">
-                    <h2 id="kpi-heading" className="mb-3 text-base font-semibold text-gray-900">
+                    <h2 id="kpi-heading" className="mb-3 text-lg font-semibold text-ink">
                         Ringkasan pekerjaan
                     </h2>
                     <Deferred data="kpi" fallback={<SkeletonCards count={2} label="Memuat ringkasan pekerjaan…" />}>
@@ -164,7 +180,12 @@ export default function Dashboard(props: Props) {
                 </section>
 
                 {list && (
-                    <WorkListCard title={list.title} description={list.description} linkLabel={list.linkLabel}>
+                    <WorkListCard
+                        title={list.title}
+                        description={list.description}
+                        linkLabel={list.linkLabel}
+                        linkHref={list.linkHref}
+                    >
                         <ListData name={list.name}>
                             {listData && (
                                 <WorkOrderList
@@ -180,7 +201,7 @@ export default function Dashboard(props: Props) {
 
                 {showAssets && (
                     <section aria-labelledby="asset-stats-heading">
-                        <h2 id="asset-stats-heading" className="mb-3 text-base font-semibold text-gray-900">
+                        <h2 id="asset-stats-heading" className="mb-3 text-lg font-semibold text-ink">
                             Ringkasan aset per status
                         </h2>
                         <Deferred data="stats" fallback={<SkeletonCards count={4} label="Memuat ringkasan aset…" />}>
@@ -225,26 +246,38 @@ function ListData({ name, children }: { name: string; children: ReactNode }) {
 }
 
 function KpiGrid({ kpi, can, scope }: { kpi: DashboardKpi; can: Permissions; scope: string }) {
-    const href = can.view_work_orders ? '/work-orders' : undefined;
     const overdue = kpi.overdue_work_orders > 0;
+    const activeHref = can.view_work_orders ? '/work-orders?view=active' : undefined;
+    const overdueHref = can.view_work_orders ? '/work-orders?view=overdue' : undefined;
+    const completedHref = can.view_work_orders ? '/work-orders?view=completed_this_month' : undefined;
+    const mttrHref = can.view_work_orders ? '/work-orders?view=mttr_this_month' : undefined;
 
     return (
         <div className="flex flex-col gap-3">
-            <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                <PrimaryKpi label="Work order aktif" value={kpi.active_work_orders} description={scope} href={href} />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+                <PrimaryKpi
+                    label="Work order aktif"
+                    value={kpi.active_work_orders}
+                    description={scope}
+                    href={activeHref}
+                    actionLabel="Lihat pekerjaan aktif"
+                />
                 <PrimaryKpi
                     label="Terlambat"
                     value={kpi.overdue_work_orders}
                     description={overdue ? 'Melewati tenggat dan belum selesai' : 'Tidak ada yang terlambat'}
-                    href={href}
+                    href={overdueHref}
+                    actionLabel="Lihat work order terlambat"
                     alarm={overdue}
                 />
             </div>
-            <dl className="flex flex-col divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white sm:flex-row sm:divide-x sm:divide-y-0">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 <SecondaryKpi
                     label="Selesai bulan ini"
                     value={formatNumber(kpi.completed_this_month)}
                     hint="Berdasarkan tanggal selesai (WIB)"
+                    href={completedHref}
+                    actionLabel="Lihat yang selesai"
                 />
                 {can.view_schedules && (
                     <SecondaryKpi
@@ -255,6 +288,8 @@ function KpiGrid({ kpi, can, scope }: { kpi: DashboardKpi; can: Permissions; sco
                                 ? 'Belum ada perbaikan korektif selesai bulan ini'
                                 : 'Rata-rata waktu perbaikan korektif'
                         }
+                        href={kpi.mttr_hours === null ? undefined : mttrHref}
+                        actionLabel="Lihat sumber MTTR"
                     />
                 )}
                 {kpi.pm_due_soon !== undefined && (
@@ -262,11 +297,12 @@ function KpiGrid({ kpi, can, scope }: { kpi: DashboardKpi; can: Permissions; sco
                         label="Jadwal PM ≤ 7 hari"
                         value={formatNumber(kpi.pm_due_soon)}
                         hint="Jadwal aktif, termasuk yang sudah jatuh tempo"
-                        href="/maintenance-schedules?status=active"
+                        href="/maintenance-schedules?status=active&due=next_7_days"
+                        actionLabel="Lihat jadwal PM"
                         warn={kpi.pm_due_soon > 0}
                     />
                 )}
-            </dl>
+            </div>
         </div>
     );
 }
@@ -276,20 +312,22 @@ function PrimaryKpi({
     value,
     description,
     href,
+    actionLabel,
     alarm = false,
 }: {
     label: string;
     value: number;
     description: string;
     href?: string;
+    actionLabel: string;
     alarm?: boolean;
 }) {
-    const body = (
+    const content = (
         <>
             <span
                 className={cx(
                     'flex items-center gap-1.5 text-sm font-medium',
-                    alarm ? 'text-red-700' : 'text-gray-600',
+                    alarm ? 'text-status-danger' : 'text-muted',
                 )}
             >
                 {alarm && <Icon name="alert" size="sm" />}
@@ -297,26 +335,35 @@ function PrimaryKpi({
             </span>
             <span
                 className={cx(
-                    'mt-1 block text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl',
-                    alarm ? 'text-red-700' : 'text-gray-900',
+                    'mt-2 block text-4xl leading-none font-semibold tracking-tight tabular-nums sm:text-5xl',
+                    alarm ? 'text-status-danger' : 'text-ink',
                 )}
             >
                 {formatNumber(value)}
             </span>
-            <span className="mt-1 block text-sm text-gray-600">{description}</span>
+            <span className="mt-2 block text-sm text-muted">{description}</span>
+            {href && (
+                <span className="mt-auto inline-flex items-center gap-1 pt-4 text-xs font-semibold text-selected-ink">
+                    {actionLabel}
+                    <Icon name="chevron-right" size="sm" />
+                </span>
+            )}
         </>
     );
     const box = cx(
-        'block rounded-lg border p-4 md:p-6',
-        alarm ? 'border-red-200 bg-red-50' : 'border-gray-200 bg-white',
+        'flex min-h-44 flex-col rounded-xl border border-border bg-surface p-4 shadow-xs sm:p-5',
+        alarm
+            ? 'border-l-4 border-l-red-600 dark:border-l-red-400'
+            : 'border-l-4 border-l-brand-700 dark:border-l-teal-400',
+        href && 'transition duration-150 ease-out hover:bg-subtle hover:shadow-sm motion-reduce:transition-none',
     );
 
     return href ? (
-        <Link href={href} className={cx(box, focusRing, alarm ? 'hover:border-red-300' : 'hover:border-brand-600')}>
-            {body}
+        <Link href={href} aria-label={`${actionLabel}: ${formatNumber(value)}`} className={cx(box, focusRing)}>
+            {content}
         </Link>
     ) : (
-        <div className={box}>{body}</div>
+        <div className={box}>{content}</div>
     );
 }
 
@@ -325,37 +372,44 @@ function SecondaryKpi({
     value,
     hint,
     href,
+    actionLabel,
     warn = false,
 }: {
     label: string;
     value: string;
     hint?: string;
     href?: string;
+    actionLabel: string;
     warn?: boolean;
 }) {
-    return (
-        <div className="min-w-0 flex-1 px-4 py-3 md:px-6">
-            <dt className="flex items-center gap-1.5 text-sm text-gray-600">
-                {warn && <Icon name="alert" size="sm" className="text-orange-600" />}
+    const content = (
+        <>
+            <span className="flex items-center gap-1.5 text-sm font-medium text-muted">
+                {warn && <Icon name="alert" size="sm" className="text-orange-600 dark:text-orange-300" />}
                 {label}
-            </dt>
-            <dd className="mt-0.5">
-                {href ? (
-                    <Link
-                        href={href}
-                        className={cx(
-                            'rounded-sm text-xl font-semibold text-brand-700 underline underline-offset-4 tabular-nums',
-                            focusRing,
-                        )}
-                    >
-                        {value}
-                    </Link>
-                ) : (
-                    <span className="text-xl font-semibold text-gray-900 tabular-nums">{value}</span>
-                )}
-                {hint && <span className="mt-0.5 block text-xs text-gray-600">{hint}</span>}
-            </dd>
-        </div>
+            </span>
+            <span className="mt-2 block text-2xl font-semibold text-ink tabular-nums">{value}</span>
+            {hint && <span className="mt-1 block text-xs text-muted">{hint}</span>}
+            {href && (
+                <span className="mt-auto inline-flex items-center gap-1 pt-3 text-xs font-semibold text-selected-ink">
+                    {actionLabel}
+                    <Icon name="chevron-right" size="sm" />
+                </span>
+            )}
+        </>
+    );
+    const box = cx(
+        'flex min-h-36 flex-col rounded-xl border border-border bg-surface p-4 shadow-xs',
+        warn && 'border-l-4 border-l-orange-500 dark:border-l-orange-400',
+        href && 'transition duration-150 ease-out hover:bg-subtle hover:shadow-sm motion-reduce:transition-none',
+    );
+
+    return href ? (
+        <Link href={href} aria-label={`${actionLabel}: ${label} ${value}`} className={cx(box, focusRing)}>
+            {content}
+        </Link>
+    ) : (
+        <div className={box}>{content}</div>
     );
 }
 
@@ -367,15 +421,22 @@ function StatsGrid({ stats }: { stats: AssetStats }) {
                     key={status}
                     label={assetStatusLabels[status]}
                     value={formatNumber(stats[status] ?? 0)}
+                    description={
+                        <span className="inline-flex items-center gap-1 font-medium text-ink">
+                            Lihat aset
+                            <Icon name="chevron-right" size="sm" />
+                        </span>
+                    }
                     tone={statusTones[status]}
                     href={`/assets?status=${status}`}
+                    className="min-h-32"
                 />
             ))}
         </div>
     );
 }
 
-const linkClass = cx('rounded-sm font-medium text-gray-900 hover:underline', focusRing);
+const linkClass = cx('rounded-sm font-medium text-ink hover:underline', focusRing);
 
 function TopAssets({ assets }: { assets: DashboardTopAsset[] }) {
     if (assets.length === 0) {
@@ -391,9 +452,9 @@ function TopAssets({ assets }: { assets: DashboardTopAsset[] }) {
     return (
         <>
             <div className="hidden overflow-x-auto md:block">
-                <table className="min-w-full divide-y divide-gray-200 text-left text-sm">
+                <table className="min-w-full divide-y divide-border text-left text-sm">
                     <caption className="sr-only">Aset paling sering rusak</caption>
-                    <thead className="bg-gray-50 text-xs font-semibold tracking-wide text-gray-600 uppercase">
+                    <thead className="bg-subtle text-xs font-semibold tracking-wide text-muted uppercase">
                         <tr>
                             <th scope="col" className="px-4 py-3">
                                 Aset
@@ -406,19 +467,22 @@ function TopAssets({ assets }: { assets: DashboardTopAsset[] }) {
                             </th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200">
+                    <tbody className="divide-y divide-border">
                         {assets.map((asset) => (
-                            <tr key={asset.id}>
+                            <tr
+                                key={asset.id}
+                                className="transition-colors duration-150 hover:bg-subtle motion-reduce:transition-none"
+                            >
                                 <td className="px-4 py-3">
                                     <Link href={`/assets/${asset.id}`} className={linkClass}>
-                                        <span className="font-mono text-xs text-gray-600">{asset.asset_code}</span>
+                                        <span className="font-mono text-xs text-muted">{asset.asset_code}</span>
                                         <span className="ml-2 break-words">{asset.name}</span>
                                     </Link>
                                 </td>
-                                <td className="px-4 py-3 break-words text-gray-700">
+                                <td className="px-4 py-3 break-words text-muted">
                                     {asset.location ? asset.location.name : '—'}
                                 </td>
-                                <td className="px-4 py-3 text-right font-medium text-gray-900 tabular-nums">
+                                <td className="px-4 py-3 text-right font-medium text-ink tabular-nums">
                                     {formatNumber(asset.failures)}
                                 </td>
                             </tr>
@@ -427,7 +491,7 @@ function TopAssets({ assets }: { assets: DashboardTopAsset[] }) {
                 </table>
             </div>
 
-            <ul className="divide-y divide-gray-200 md:hidden">
+            <ul className="divide-y divide-border md:hidden">
                 {assets.map((asset) => (
                     <li key={asset.id} className="flex items-start justify-between gap-3 p-4">
                         <div className="min-w-0">
@@ -435,13 +499,13 @@ function TopAssets({ assets }: { assets: DashboardTopAsset[] }) {
                                 href={`/assets/${asset.id}`}
                                 className={cx(linkClass, 'inline-flex min-h-11 flex-col justify-center')}
                             >
-                                <span className="font-mono text-xs text-gray-600">{asset.asset_code}</span>
+                                <span className="font-mono text-xs text-muted">{asset.asset_code}</span>
                                 <span className="break-words">{asset.name}</span>
                             </Link>
-                            <p className="text-sm break-words text-gray-600">{asset.location?.name ?? '—'}</p>
+                            <p className="text-sm break-words text-muted">{asset.location?.name ?? '—'}</p>
                         </div>
-                        <p className="shrink-0 text-right text-sm text-gray-600">
-                            <span className="block text-lg font-semibold text-gray-900 tabular-nums">
+                        <p className="shrink-0 text-right text-sm text-muted">
+                            <span className="block text-lg font-semibold text-ink tabular-nums">
                                 {formatNumber(asset.failures)}
                             </span>
                             kerusakan

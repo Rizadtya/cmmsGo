@@ -26,22 +26,22 @@ interface Props {
 export default function FormField({ id, label, error, hint, required = false, children }: Props) {
     return (
         <div className="flex flex-col gap-1">
-            <label htmlFor={id} className="text-sm font-medium text-gray-700">
+            <label htmlFor={id} className="text-sm font-medium text-ink">
                 {label}
                 {required && (
-                    <span aria-hidden="true" className="ml-0.5 text-red-600">
+                    <span aria-hidden="true" className="ml-0.5 text-status-danger">
                         *
                     </span>
                 )}
             </label>
             {children}
             {hint && !error && (
-                <p id={hintId(id)} className="text-sm text-gray-600">
+                <p id={hintId(id)} className="text-sm text-muted">
                     {hint}
                 </p>
             )}
             {error && (
-                <p id={errorId(id)} className="text-sm text-red-600">
+                <p id={errorId(id)} className="text-sm text-status-danger">
                     {error}
                 </p>
             )}

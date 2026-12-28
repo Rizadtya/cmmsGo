@@ -15,6 +15,15 @@ export type AssetCategory =
 export type WorkOrderStatus = 'open' | 'assigned' | 'in_progress' | 'on_hold' | 'completed' | 'cancelled';
 export type Priority = 'low' | 'medium' | 'high' | 'urgent';
 export type WorkOrderType = 'corrective' | 'preventive' | 'inspection';
+export type WorkOrderView =
+    | 'active'
+    | 'overdue'
+    | 'completed_this_month'
+    | 'mttr_this_month'
+    | 'attention'
+    | 'unassigned';
+export type WorkOrderSort = 'priority' | 'status' | 'due_date' | 'created_at' | 'ticket_number';
+export type SortDirection = 'asc' | 'desc';
 export type AttachmentKind = 'problem' | 'completion';
 export type ActivityAction =
     | 'created'
@@ -34,6 +43,7 @@ export type ActivityAction =
     | 'stock_adjusted';
 export type Frequency = 'daily' | 'weekly' | 'monthly' | 'yearly' | 'custom';
 export type ScheduleStatus = 'active' | 'inactive';
+export type ScheduleDue = 'next_7_days';
 export type RejectReason =
     | 'role_not_allowed'
     | 'not_assignee'
@@ -77,10 +87,21 @@ export interface Permissions {
     manage_spare_parts: boolean;
 }
 
+export interface NavigationCounts {
+    /** Work orders visible to the user that are nonterminal and overdue in WIB. */
+    overdue_work_orders?: number;
+    /** Active, visible PM schedules due no later than seven days from today. */
+    maintenance_due_soon?: number;
+    /** Only sent when the user may view spare parts. */
+    low_stock_spare_parts?: number;
+}
+
 export interface SharedProps {
     [key: string]: unknown;
     name: string;
     status?: string | null;
+    /** Deferred: absent until loaded, and omitted if its query fails. */
+    navigation_counts?: NavigationCounts;
     auth: {
         user: AuthUser | null;
         can: Permissions;
@@ -367,6 +388,8 @@ export interface SparePartOption {
     name: string;
     unit: string;
     stock: number;
+    min_stock: number;
+    low_stock: boolean;
 }
 
 export interface AssetHold {
@@ -398,6 +421,7 @@ export interface WorkOrderDetail extends WorkOrderRow {
 
 export interface WorkOrderFilters {
     q: string;
+    view: WorkOrderView | '';
     status: WorkOrderStatus | '';
     priority: Priority | '';
     type: WorkOrderType | '';
@@ -405,6 +429,8 @@ export interface WorkOrderFilters {
     assigned_to: number;
     created_from: DateString | null;
     created_to: DateString | null;
+    sort: WorkOrderSort;
+    direction: SortDirection;
     page: number;
 }
 
@@ -419,6 +445,10 @@ export interface AssetOption {
     asset_code: string;
     name: string;
     location_id: number;
+    category: AssetCategory;
+    status: AssetStatus;
+    criticality: Criticality;
+    photo_url: string | null;
 }
 
 export type StatusCounts = Record<WorkOrderStatus, number>;
@@ -438,6 +468,7 @@ export interface WorkOrdersCreateProps {
     locations: Location[];
     options: WorkOrderOptions;
     can_choose_type: boolean;
+    selected_asset_id: number | null;
 }
 
 export interface WorkOrdersShowProps {
@@ -499,6 +530,7 @@ export interface ScheduleDetail extends ScheduleRow {
 
 export interface ScheduleFilters {
     q: string;
+    due: ScheduleDue | '';
     status: ScheduleStatus | '';
     frequency: Frequency | '';
     /** 0 means no filter. */
