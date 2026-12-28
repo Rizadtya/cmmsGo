@@ -307,6 +307,11 @@
     :where(.dark) .md\:bg-transparent {
         background-color: transparent;
     }
+
+    html[data-table-density='compact'] .table-density-aware > thead > tr > th,
+    html[data-table-density='compact'] .table-density-aware > tbody > tr > td {
+        padding-block: 0.5rem;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

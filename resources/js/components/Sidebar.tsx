@@ -2,12 +2,20 @@ import { Link, usePage } from '@inertiajs/react';
 import { type KeyboardEvent as ReactKeyboardEvent, type RefObject, useEffect, useRef } from 'react';
 import { cx } from '@/components/ui/classes';
 import Icon, { type IconName } from '@/components/ui/Icon';
+import { formatNumber } from '@/lib/format';
+import { initials } from '@/lib/initials';
 import { label, roleLabels } from '@/lib/labels';
+
+interface MenuBadge {
+    count: number;
+    label: string;
+}
 
 interface MenuItem {
     href: string;
     label: string;
     icon: IconName;
+    badge?: MenuBadge;
 }
 
 interface MenuSection {
@@ -35,6 +43,13 @@ const sidebarButton = cx(
 function isActive(url: string, href: string): boolean {
     const path = url.split(/[?#]/)[0];
     return path === href || path.startsWith(`${href}/`);
+}
+
+function menuBadge(count: number | undefined, description: string): MenuBadge | undefined {
+    if (count === undefined || count <= 0) {
+        return undefined;
+    }
+    return { count, label: `${formatNumber(count)} ${description}` };
 }
 
 export default function Sidebar({ open, onClose, returnFocusRef, collapsed, onToggleCollapse }: Props) {
@@ -89,12 +104,23 @@ export default function Sidebar({ open, onClose, returnFocusRef, collapsed, onTo
         }
     };
 
+    const counts = props.navigation_counts;
     const operations: MenuItem[] = [{ href: '/dashboard', label: 'Dashboard', icon: 'dashboard' }];
     if (can?.view_work_orders === true) {
-        operations.push({ href: '/work-orders', label: 'Work Order', icon: 'wrench' });
+        operations.push({
+            href: '/work-orders',
+            label: 'Work Order',
+            icon: 'wrench',
+            badge: menuBadge(counts?.overdue_work_orders, 'work order terlambat'),
+        });
     }
     if (can?.view_schedules === true) {
-        operations.push({ href: '/maintenance-schedules', label: 'Preventive Maintenance', icon: 'calendar' });
+        operations.push({
+            href: '/maintenance-schedules',
+            label: 'Preventive Maintenance',
+            icon: 'calendar',
+            badge: menuBadge(counts?.maintenance_due_soon, 'jadwal PM aktif jatuh tempo dalam tujuh hari'),
+        });
     }
     const administration: MenuItem[] = [];
     if (can?.view_reports === true) {
@@ -108,7 +134,12 @@ export default function Sidebar({ open, onClose, returnFocusRef, collapsed, onTo
         { href: '/locations', label: 'Lokasi', icon: 'map-pin' },
     ];
     if (can?.view_spare_parts === true) {
-        masterData.push({ href: '/spare-parts', label: 'Suku cadang', icon: 'inbox' });
+        masterData.push({
+            href: '/spare-parts',
+            label: 'Suku cadang',
+            icon: 'inbox',
+            badge: menuBadge(counts?.low_stock_spare_parts, 'suku cadang dengan stok rendah'),
+        });
     }
     const sections: MenuSection[] = [
         { label: 'Operasional', items: operations },
@@ -263,7 +294,16 @@ function Menu({
                                                 href={item.href}
                                                 onClick={onSelect}
                                                 aria-current={active ? 'page' : undefined}
-                                                title={collapsed ? item.label : undefined}
+                                                aria-label={
+                                                    item.badge ? `${item.label}, ${item.badge.label}` : undefined
+                                                }
+                                                title={
+                                                    collapsed
+                                                        ? item.badge
+                                                            ? `${item.label} · ${item.badge.label}`
+                                                            : item.label
+                                                        : undefined
+                                                }
                                                 className={cx(
                                                     'sidebar-nav-link relative flex min-h-11 items-center rounded-lg text-sm font-medium transition-colors duration-150 motion-reduce:transition-none lg:min-h-10',
                                                     collapsed ? 'justify-center px-2' : 'gap-3 px-3',
@@ -291,6 +331,17 @@ function Menu({
                                                 >
                                                     {item.label}
                                                 </span>
+                                                {item.badge && (
+                                                    <span
+                                                        aria-hidden="true"
+                                                        className={cx(
+                                                            'inline-flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-[0.6875rem] leading-none font-semibold text-white tabular-nums dark:bg-red-500 dark:text-gray-950',
+                                                            collapsed ? 'absolute top-1 right-1 px-1' : 'ml-auto',
+                                                        )}
+                                                    >
+                                                        {item.badge.count > 99 ? '99+' : formatNumber(item.badge.count)}
+                                                    </span>
+                                                )}
                                             </Link>
                                         </li>
                                     );
@@ -329,7 +380,7 @@ function SidebarFooter({
                         aria-hidden="true"
                         className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-sm font-semibold text-sidebar-ink"
                     >
-                        {name.trim().charAt(0).toUpperCase() || '?'}
+                        {initials(name)}
                     </span>
                     <span className={cx('sidebar-profile-copy', collapsed ? 'sr-only' : 'min-w-0')}>
                         <span className="block truncate text-sm font-medium text-sidebar-ink">{name}</span>

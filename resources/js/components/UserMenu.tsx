@@ -3,7 +3,9 @@ import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useId, useRef, use
 import { cx, focusRing } from '@/components/ui/classes';
 import Icon from '@/components/ui/Icon';
 import Spinner from '@/components/ui/Spinner';
+import { initials } from '@/lib/initials';
 import { label, roleLabels } from '@/lib/labels';
+import { getTableDensity, setTableDensity, subscribeToTableDensity, type TableDensity } from '@/lib/tableDensity';
 import { getThemePreference, setThemePreference, subscribeToTheme, type ThemePreference } from '@/lib/theme';
 
 const menuItemClass = cx(
@@ -18,22 +20,35 @@ const themeOptions: { value: ThemePreference; label: string }[] = [
     { value: 'system', label: 'Sistem' },
 ];
 
+const densityOptions: { value: TableDensity; label: string }[] = [
+    { value: 'comfortable', label: 'Nyaman' },
+    { value: 'compact', label: 'Ringkas' },
+];
+
 export default function UserMenu() {
     const user = usePage().props.auth?.user;
     const [open, setOpen] = useState(false);
     const [loggingOut, setLoggingOut] = useState(false);
     const [theme, setTheme] = useState<ThemePreference>('system');
+    const [density, setDensity] = useState<TableDensity>('comfortable');
     const rootRef = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
     const menuRef = useRef<HTMLDivElement>(null);
     const focusEdge = useRef<'first' | 'last'>('first');
     const menuId = useId();
     const themeLabelId = `${menuId}-theme`;
+    const densityLabelId = `${menuId}-density`;
 
     useEffect(() => {
         const sync = () => setTheme(getThemePreference());
         sync();
         return subscribeToTheme(sync);
+    }, []);
+
+    useEffect(() => {
+        const sync = () => setDensity(getTableDensity());
+        sync();
+        return subscribeToTableDensity(sync);
     }, []);
 
     useEffect(() => {
@@ -131,7 +146,7 @@ export default function UserMenu() {
                     aria-hidden="true"
                     className="flex size-8 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-900 dark:bg-brand-900 dark:text-brand-100"
                 >
-                    {user.name.trim().charAt(0).toUpperCase() || '?'}
+                    {initials(user.name)}
                 </span>
                 <span className="hidden min-w-0 text-left xl:block">
                     <span className="block max-w-36 truncate text-sm font-medium">{user.name}</span>
@@ -183,6 +198,37 @@ export default function UserMenu() {
                             >
                                 <span className="flex size-4 items-center justify-center">
                                     {theme === option.value && <Icon name="check" size="sm" />}
+                                </span>
+                                {option.label}
+                            </button>
+                        ))}
+                    </div>
+
+                    <div role="group" aria-labelledby={densityLabelId} className="border-b border-border py-2">
+                        <p
+                            id={densityLabelId}
+                            role="none"
+                            className="px-3 pb-1 text-xs font-semibold tracking-wide text-muted uppercase"
+                        >
+                            Kepadatan tabel
+                        </p>
+                        <p role="none" className="px-3 pb-1.5 text-xs text-muted">
+                            Berlaku pada tabel desktop.
+                        </p>
+                        {densityOptions.map((option) => (
+                            <button
+                                key={option.value}
+                                type="button"
+                                role="menuitemradio"
+                                aria-checked={density === option.value}
+                                onClick={() => setTableDensity(option.value)}
+                                className={cx(
+                                    menuItemClass,
+                                    density === option.value && 'bg-selected text-selected-ink',
+                                )}
+                            >
+                                <span className="flex size-4 items-center justify-center">
+                                    {density === option.value && <Icon name="check" size="sm" />}
                                 </span>
                                 {option.label}
                             </button>

@@ -1,6 +1,7 @@
 import { router, usePage } from '@inertiajs/react';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import FlashToast from '@/components/FlashToast';
+import MobileNav from '@/components/MobileNav';
 import Sidebar from '@/components/Sidebar';
 import Topbar from '@/components/Topbar';
 import { cx, fadeIn, focusRing } from '@/components/ui/classes';
@@ -8,7 +9,8 @@ import { cx, fadeIn, focusRing } from '@/components/ui/classes';
 const sidebarStorageKey = 'cmms-sidebar-collapsed';
 
 export default function AppLayout({ children }: { children: ReactNode }) {
-    const { component, url } = usePage();
+    const { component, props, url } = usePage();
+    const technicianMobileNav = props.auth.user?.role === 'technician';
     // Pilot: only the work order detail fades in. Drop this check to cover every page.
     const fade = component === 'WorkOrders/Show';
     const [menuOpen, setMenuOpen] = useState(false);
@@ -79,7 +81,14 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 )}
             >
                 <Topbar menuOpen={menuOpen} onMenuClick={() => setMenuOpen(true)} menuButtonRef={menuButtonRef} />
-                <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">
+                <main
+                    id="main-content"
+                    tabIndex={-1}
+                    className={cx(
+                        'min-w-0 flex-1 focus:outline-none',
+                        technicianMobileNav && 'pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0',
+                    )}
+                >
                     {/* Keyed by path, not query or data, so it fades for another record but never on a refresh. */}
                     <div
                         key={fade ? url.split('?')[0] : 'page'}
@@ -89,6 +98,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                     </div>
                 </main>
             </div>
+            {technicianMobileNav && <MobileNav />}
             <FlashToast />
         </div>
     );

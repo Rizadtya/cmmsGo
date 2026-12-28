@@ -22,6 +22,8 @@ export type WorkOrderView =
     | 'mttr_this_month'
     | 'attention'
     | 'unassigned';
+export type WorkOrderSort = 'priority' | 'status' | 'due_date' | 'created_at' | 'ticket_number';
+export type SortDirection = 'asc' | 'desc';
 export type AttachmentKind = 'problem' | 'completion';
 export type ActivityAction =
     | 'created'
@@ -85,10 +87,21 @@ export interface Permissions {
     manage_spare_parts: boolean;
 }
 
+export interface NavigationCounts {
+    /** Work orders visible to the user that are nonterminal and overdue in WIB. */
+    overdue_work_orders?: number;
+    /** Active, visible PM schedules due no later than seven days from today. */
+    maintenance_due_soon?: number;
+    /** Only sent when the user may view spare parts. */
+    low_stock_spare_parts?: number;
+}
+
 export interface SharedProps {
     [key: string]: unknown;
     name: string;
     status?: string | null;
+    /** Deferred: absent until loaded, and omitted if its query fails. */
+    navigation_counts?: NavigationCounts;
     auth: {
         user: AuthUser | null;
         can: Permissions;
@@ -414,6 +427,8 @@ export interface WorkOrderFilters {
     assigned_to: number;
     created_from: DateString | null;
     created_to: DateString | null;
+    sort: WorkOrderSort;
+    direction: SortDirection;
     page: number;
 }
 

@@ -1,4 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
+import { useRef } from 'react';
 import Badge, { PriorityBadge, WorkOrderStatusBadge, WorkOrderTypeBadge } from '@/components/Badge';
 import Pagination from '@/components/Pagination';
 import TableWrapper from '@/components/TableWrapper';
@@ -8,9 +9,19 @@ import EmptyState from '@/components/ui/EmptyState';
 import Icon from '@/components/ui/Icon';
 import LinkButton from '@/components/ui/LinkButton';
 import PageHeader from '@/components/ui/PageHeader';
-import WorkOrderFilters, { hasActiveFilters } from '@/components/workorders/WorkOrderFilters';
+import WorkOrderFilters, {
+    hasActiveFilters,
+    type WorkOrderFiltersHandle,
+} from '@/components/workorders/WorkOrderFilters';
 import { formatDate, formatNumber } from '@/lib/format';
-import type { Role, WorkOrderRow, WorkOrdersIndexProps } from '@/types';
+import type {
+    Role,
+    SortDirection,
+    WorkOrderFilters as Filters,
+    WorkOrderRow,
+    WorkOrderSort,
+    WorkOrdersIndexProps,
+} from '@/types';
 
 const descriptions: Record<Role, string> = {
     admin: 'Semua laporan kerusakan dan pekerjaan pemeliharaan.',
@@ -61,7 +72,68 @@ function AssetOrLocation({ row }: { row: WorkOrderRow }) {
 
 const linkClass = cx('rounded-sm text-ink hover:underline', focusRing);
 
+const sortLabels: Record<WorkOrderSort, string> = {
+    ticket_number: 'Tiket',
+    priority: 'Prioritas',
+    status: 'Status',
+    due_date: 'Tenggat',
+    created_at: 'Dibuat',
+};
+
+const defaultDirections: Record<WorkOrderSort, SortDirection> = {
+    ticket_number: 'asc',
+    priority: 'desc',
+    status: 'asc',
+    due_date: 'asc',
+    created_at: 'desc',
+};
+
+function SortableHeader({
+    sort,
+    filters,
+    onSort,
+}: {
+    sort: WorkOrderSort;
+    filters: Filters;
+    onSort: (sort: WorkOrderSort, direction: SortDirection) => void;
+}) {
+    const active = filters.sort === sort;
+    const nextDirection = active ? (filters.direction === 'asc' ? 'desc' : 'asc') : defaultDirections[sort];
+    const nextDirectionLabel = nextDirection === 'asc' ? 'menaik' : 'menurun';
+
+    return (
+        <th
+            scope="col"
+            aria-sort={active ? (filters.direction === 'asc' ? 'ascending' : 'descending') : undefined}
+            className="px-4 py-3"
+        >
+            <button
+                type="button"
+                onClick={() => onSort(sort, nextDirection)}
+                className={cx(
+                    'inline-flex items-center gap-1 rounded-md text-left hover:text-ink',
+                    active ? 'text-ink' : 'text-muted',
+                    focusRing,
+                )}
+            >
+                {sortLabels[sort]}
+                <Icon
+                    name="chevron-down"
+                    size="sm"
+                    className={cx(
+                        'transition-transform motion-reduce:transition-none',
+                        active ? 'opacity-100' : 'opacity-45',
+                        active && filters.direction === 'asc' && 'rotate-180',
+                    )}
+                />
+                <span className="sr-only">, urutkan {nextDirectionLabel}</span>
+            </button>
+        </th>
+    );
+}
+
 export default function Index({ work_orders, status_counts, filters, options, technicians }: WorkOrdersIndexProps) {
+    const filtersRef = useRef<WorkOrderFiltersHandle>(null);
     const { auth } = usePage().props;
     const { can } = auth;
     const filtered = hasActiveFilters(filters);
@@ -77,9 +149,15 @@ export default function Index({ work_orders, status_counts, filters, options, te
     return (
         <>
             <Head title="Work Order" />
-            <PageHeader title="Work Order" description={description} actions={createAction} />
+            <PageHeader
+                title="Work Order"
+                description={description}
+                actions={createAction}
+                breadcrumbs={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Work Order' }]}
+            />
 
             <WorkOrderFilters
+                ref={filtersRef}
                 filters={filters}
                 options={options}
                 statusCounts={status_counts}
@@ -102,7 +180,7 @@ export default function Index({ work_orders, status_counts, filters, options, te
                             description="Ubah kata kunci atau filter, atau reset untuk melihat semua work order."
                             action={
                                 <LinkButton
-                                    href="/work-orders"
+                                    href={`/work-orders?sort=${filters.sort}&direction=${filters.direction}`}
                                     variant="secondary"
                                     leadingIcon={<Icon name="x" size="sm" />}
                                 >
@@ -126,33 +204,43 @@ export default function Index({ work_orders, status_counts, filters, options, te
             ) : (
                 <>
                     <div className="hidden md:block">
-                        <TableWrapper caption="Daftar work order">
+                        <TableWrapper caption="Daftar work order" stickyHeader maxHeight densityAware>
                             <thead className="bg-subtle text-xs font-semibold tracking-wide text-muted uppercase">
                                 <tr>
-                                    <th scope="col" className="px-4 py-3">
-                                        Tiket
-                                    </th>
+                                    <SortableHeader
+                                        sort="ticket_number"
+                                        filters={filters}
+                                        onSort={(sort, direction) => filtersRef.current?.sort(sort, direction)}
+                                    />
                                     <th scope="col" className="px-4 py-3">
                                         Aset/Lokasi
                                     </th>
                                     <th scope="col" className="px-4 py-3">
                                         Tipe
                                     </th>
-                                    <th scope="col" className="px-4 py-3">
-                                        Prioritas
-                                    </th>
-                                    <th scope="col" className="px-4 py-3">
-                                        Status
-                                    </th>
+                                    <SortableHeader
+                                        sort="priority"
+                                        filters={filters}
+                                        onSort={(sort, direction) => filtersRef.current?.sort(sort, direction)}
+                                    />
+                                    <SortableHeader
+                                        sort="status"
+                                        filters={filters}
+                                        onSort={(sort, direction) => filtersRef.current?.sort(sort, direction)}
+                                    />
                                     <th scope="col" className="px-4 py-3">
                                         Teknisi
                                     </th>
-                                    <th scope="col" className="px-4 py-3">
-                                        Tenggat
-                                    </th>
-                                    <th scope="col" className="px-4 py-3">
-                                        Dibuat
-                                    </th>
+                                    <SortableHeader
+                                        sort="due_date"
+                                        filters={filters}
+                                        onSort={(sort, direction) => filtersRef.current?.sort(sort, direction)}
+                                    />
+                                    <SortableHeader
+                                        sort="created_at"
+                                        filters={filters}
+                                        onSort={(sort, direction) => filtersRef.current?.sort(sort, direction)}
+                                    />
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-border">

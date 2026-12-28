@@ -37,7 +37,11 @@ export default function Show({ work_order: workOrder, timeline, technicians }: W
 
             <PageHeader
                 className="rounded-xl border border-border bg-surface p-4 shadow-xs sm:p-6"
-                back={{ href: '/work-orders', label: 'Kembali ke daftar work order' }}
+                breadcrumbs={[
+                    { label: 'Dashboard', href: '/dashboard' },
+                    { label: 'Work Order', href: '/work-orders' },
+                    { label: workOrder.ticket_number },
+                ]}
                 title={
                     <span className="block">
                         <span className="flex flex-wrap items-center gap-2 text-xs font-semibold tracking-wide text-muted uppercase">

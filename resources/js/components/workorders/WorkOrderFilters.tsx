@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState } from 'react';
 import FormField from '@/components/FormField';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
@@ -29,7 +29,8 @@ const viewLabels: Record<WorkOrderView, string> = {
     unassigned: 'Belum ditugaskan',
 };
 
-type Values = Omit<Filters, 'page'>;
+type Values = Omit<Filters, 'page' | 'sort' | 'direction'>;
+type QueryValues = Omit<Filters, 'page'>;
 type QuickFilter = 'all' | 'overdue' | 'urgent' | 'unassigned' | 'mine';
 
 interface Props {
@@ -42,8 +43,20 @@ interface Props {
     role?: Role;
 }
 
-/** Drops blank values so the URL only carries active filters; page is left out so every change starts at page 1. */
-export function queryParams(values: Values): Record<string, string | number> {
+export interface WorkOrderFiltersHandle {
+    sort: (sort: Filters['sort'], direction: Filters['direction']) => void;
+}
+
+/** Drops blank filters and always carries the active sort; page is omitted so changes start at page 1. */
+export function queryParams(values: QueryValues | Filters): Record<string, string | number> {
+    return {
+        ...filterParams(values),
+        sort: values.sort,
+        direction: values.direction,
+    };
+}
+
+function filterParams(values: Values): Record<string, string | number> {
     const params: Record<string, string | number> = {};
     const q = values.q.trim();
     if (q !== '') {
@@ -73,8 +86,8 @@ export function queryParams(values: Values): Record<string, string | number> {
     return params;
 }
 
-export function hasActiveFilters(filters: Values): boolean {
-    return Object.keys(queryParams(filters)).length > 0;
+export function hasActiveFilters(filters: Values | Filters): boolean {
+    return Object.keys(filterParams(filters)).length > 0;
 }
 
 /** Filters that fold away behind the "Filter" button on small screens. */
@@ -150,7 +163,10 @@ interface ActiveFilter {
     remove: () => void;
 }
 
-export default function WorkOrderFilters({ filters, options, statusCounts, technicians, canManage, role }: Props) {
+const WorkOrderFilters = forwardRef<WorkOrderFiltersHandle, Props>(function WorkOrderFilters(
+    { filters, options, statusCounts, technicians, canManage, role },
+    ref,
+) {
     const [values, setValues] = useState<Values>({
         q: filters.q,
         view: filters.view,
@@ -176,9 +192,30 @@ export default function WorkOrderFilters({ filters, options, statusCounts, techn
 
     useEffect(() => cancelPending, []);
 
+    useEffect(() => {
+        if (timer.current !== null) {
+            clearTimeout(timer.current);
+            timer.current = null;
+        }
+    }, [filters.sort, filters.direction]);
+
+    useImperativeHandle(ref, () => ({
+        sort: (sort, direction) => {
+            cancelPending();
+            router.get('/work-orders', queryParams({ ...values, sort, direction }), {
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+            });
+        },
+    }));
+
     function visit(next: Values) {
         cancelPending();
-        router.get('/work-orders', queryParams(next), { preserveState: true, replace: true });
+        router.get('/work-orders', queryParams({ ...next, sort: filters.sort, direction: filters.direction }), {
+            preserveState: true,
+            replace: true,
+        });
     }
 
     function update(next: Values) {
@@ -530,4 +567,6 @@ export default function WorkOrderFilters({ filters, options, statusCounts, techn
             </Card>
         </>
     );
-}
+});
+
+export default WorkOrderFilters;

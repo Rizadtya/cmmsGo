@@ -188,15 +188,6 @@ func (p FormPage) Component() string {
 	return "PreventiveMaintenance/Edit"
 }
 
-// visibleSchedules is the single place that scopes schedules per role: Admin
-// sees all, a technician only the schedules assigned to them.
-func visibleSchedules(u *models.User, q *model.Builder[models.MaintenanceSchedule]) *model.Builder[models.MaintenanceSchedule] {
-	if u.Role == models.RoleAdmin {
-		return q
-	}
-	return q.WhereEq("assignee_id", u.ID)
-}
-
 func applyFilters(q *model.Builder[models.MaintenanceSchedule], f Filters, today date.Date) *model.Builder[models.MaintenanceSchedule] {
 	if f.Due == dueNext7Days {
 		q = q.WhereLe("next_due_at", today.AddDays(7))
@@ -238,7 +229,7 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	today := date.TodayIn(r, workorders.WIB)
-	query := applyFilters(visibleSchedules(user, model.Query[models.MaintenanceSchedule]()), filters, today).
+	query := applyFilters(policies.ScopeMaintenanceSchedules(user, model.Query[models.MaintenanceSchedule]()), filters, today).
 		With("asset").With("location").With("assignee").
 		OrderBy("next_due_at").OrderBy("id")
 	pg := r.Page(perPage)

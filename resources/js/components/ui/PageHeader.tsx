@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
+import Breadcrumbs, { type BreadcrumbItem } from './Breadcrumbs';
 import { cx, focusRing } from './classes';
 import Icon from './Icon';
 
@@ -9,25 +10,31 @@ interface Props {
     description?: ReactNode;
     /** Primary page actions, e.g. a `LinkButton` to the create page. */
     actions?: ReactNode;
-    /** Optional "← label" link above the title, e.g. `{ href: '/assets', label: 'Kembali ke daftar aset' }`. */
+    /** Optional semantic path above the title; the current page omits `href`. */
+    breadcrumbs?: BreadcrumbItem[];
+    /** Optional "← label" link above the title when breadcrumbs are not supplied. */
     back?: { href: string; label: string };
     className?: string;
 }
 
-export default function PageHeader({ title, description, actions, back, className }: Props) {
+export default function PageHeader({ title, description, actions, breadcrumbs, back, className }: Props) {
     return (
         <div className={cx('mb-6 flex flex-col gap-3', className)}>
-            {back && (
-                <Link
-                    href={back.href}
-                    className={cx(
-                        'inline-flex min-h-10 items-center gap-1 self-start rounded-lg text-sm font-medium text-muted hover:text-ink',
-                        focusRing,
-                    )}
-                >
-                    <Icon name="arrow-left" size="sm" />
-                    {back.label}
-                </Link>
+            {breadcrumbs && breadcrumbs.length > 0 ? (
+                <Breadcrumbs items={breadcrumbs} />
+            ) : (
+                back && (
+                    <Link
+                        href={back.href}
+                        className={cx(
+                            'inline-flex min-h-10 items-center gap-1 self-start rounded-lg text-sm font-medium text-muted hover:text-ink',
+                            focusRing,
+                        )}
+                    >
+                        <Icon name="arrow-left" size="sm" />
+                        {back.label}
+                    </Link>
+                )
             )}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">

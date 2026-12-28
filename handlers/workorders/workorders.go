@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/auth"
 	"go.laravel.com/broadcast"
 	"go.laravel.com/date"
+	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/pagination"
@@ -100,8 +101,30 @@ var workOrderViews = []WorkOrderView{
 	ViewUnassigned,
 }
 
+type SortKey string
+type SortDirection string
+
+const (
+	SortPriority     SortKey = "priority"
+	SortStatus       SortKey = "status"
+	SortDueDate      SortKey = "due_date"
+	SortCreatedAt    SortKey = "created_at"
+	SortTicketNumber SortKey = "ticket_number"
+
+	DirectionAsc  SortDirection = "asc"
+	DirectionDesc SortDirection = "desc"
+)
+
+var workOrderSortKeys = []SortKey{
+	SortPriority,
+	SortStatus,
+	SortDueDate,
+	SortCreatedAt,
+	SortTicketNumber,
+}
+
 // Filters are the list query parameters. Invalid values are dropped by
-// r.QueryInto and fall back to their zero value.
+// r.QueryInto and keep the starting value supplied by the handler.
 type Filters struct {
 	Q           string                 `json:"q"`
 	View        WorkOrderView          `json:"view"`
@@ -111,6 +134,8 @@ type Filters struct {
 	AssignedTo  int64                  `json:"assigned_to"`
 	CreatedFrom *date.Date             `json:"created_from"`
 	CreatedTo   *date.Date             `json:"created_to"`
+	Sort        SortKey                `json:"sort"`
+	Direction   SortDirection          `json:"direction"`
 	Page        int                    `json:"page"`
 }
 
@@ -125,6 +150,8 @@ func (f *Filters) Rules() validation.Rules {
 		rule.Field(&f.AssignedTo, rule.Min(1)),
 		rule.Field(&f.CreatedFrom, rule.Date),
 		rule.Field(&f.CreatedTo, rule.Date),
+		rule.Field(&f.Sort, rule.In(workOrderSortKeys...)),
+		rule.Field(&f.Direction, rule.In(DirectionAsc, DirectionDesc)),
 	)
 }
 
@@ -224,10 +251,16 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	filters := Filters{Page: 1}
+	filters := Filters{Page: 1, Sort: SortCreatedAt, Direction: DirectionDesc}
 	if err := r.QueryInto(&filters); err != nil {
 		return web.Fail(err)
 	}
+	direction, err := db.ParseDirection(string(filters.Direction))
+	if err != nil {
+		return web.Fail(err)
+	}
+	filters.Direction = SortDirection(direction.String())
+
 	user := models.CurrentUser(r)
 	manage, err := auth.Can(r, policies.ManageWorkOrders())
 	if err != nil {
@@ -242,9 +275,8 @@ func Index(r *web.Request) *web.Response {
 
 	today := date.TodayIn(r, WIB)
 	query := applyView(VisibleTo(user, model.Query[models.WorkOrder]()), filters.View, today)
-	query = applyFilters(query, filters).
-		With("asset").With("location").With("assignee").
-		OrderByDesc("created_at").OrderByDesc("id")
+	query = applyFilters(query, filters).With("asset").With("location").With("assignee")
+	query = applySort(query, filters.Sort, direction)
 	pg := r.Page(perPage)
 
 	page := IndexPage{
@@ -348,6 +380,38 @@ func applyFilters(q *model.Builder[models.WorkOrder], f Filters) *model.Builder[
 		})
 	}
 	return q
+}
+
+func applySort(q *model.Builder[models.WorkOrder], sort SortKey, direction db.Direction) *model.Builder[models.WorkOrder] {
+	if direction == db.Desc {
+		switch sort {
+		case SortPriority:
+			q = q.OrderByRaw("CASE priority WHEN 'low' THEN 0 WHEN 'medium' THEN 1 WHEN 'high' THEN 2 WHEN 'urgent' THEN 3 ELSE -1 END DESC")
+		case SortStatus:
+			q = q.OrderByRaw("CASE status WHEN 'open' THEN 0 WHEN 'assigned' THEN 1 WHEN 'in_progress' THEN 2 WHEN 'on_hold' THEN 3 WHEN 'completed' THEN 4 WHEN 'cancelled' THEN 5 ELSE -1 END DESC")
+		case SortDueDate:
+			q = q.OrderByRaw("due_date DESC NULLS LAST")
+		case SortTicketNumber:
+			q = q.OrderByRaw("substring(ticket_number from 4 for 6) DESC, substring(ticket_number from 11)::bigint DESC")
+		default:
+			q = q.OrderByDesc("created_at")
+		}
+		return q.OrderByDesc("id")
+	}
+
+	switch sort {
+	case SortPriority:
+		q = q.OrderByRaw("CASE priority WHEN 'low' THEN 0 WHEN 'medium' THEN 1 WHEN 'high' THEN 2 WHEN 'urgent' THEN 3 ELSE 4 END ASC")
+	case SortStatus:
+		q = q.OrderByRaw("CASE status WHEN 'open' THEN 0 WHEN 'assigned' THEN 1 WHEN 'in_progress' THEN 2 WHEN 'on_hold' THEN 3 WHEN 'completed' THEN 4 WHEN 'cancelled' THEN 5 ELSE 6 END ASC")
+	case SortDueDate:
+		q = q.OrderByRaw("due_date ASC NULLS LAST")
+	case SortTicketNumber:
+		q = q.OrderByRaw("substring(ticket_number from 4 for 6) ASC, substring(ticket_number from 11)::bigint ASC")
+	default:
+		q = q.OrderBy("created_at")
+	}
+	return q.OrderBy("id")
 }
 
 // paginate clamps a page number past the end to the last page.
