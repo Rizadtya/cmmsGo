@@ -3,7 +3,13 @@ import PageHeader from '@/components/ui/PageHeader';
 import WorkOrderForm from '@/components/workorders/WorkOrderForm';
 import type { WorkOrdersCreateProps } from '@/types';
 
-export default function WorkOrdersCreate({ assets, locations, options, can_choose_type }: WorkOrdersCreateProps) {
+export default function WorkOrdersCreate({
+    assets,
+    locations,
+    options,
+    can_choose_type,
+    selected_asset_id,
+}: WorkOrdersCreateProps) {
     return (
         <>
             <Head title="Laporkan kerusakan" />
@@ -16,7 +22,13 @@ export default function WorkOrdersCreate({ assets, locations, options, can_choos
                     { label: 'Laporkan kerusakan' },
                 ]}
             />
-            <WorkOrderForm assets={assets} locations={locations} options={options} canChooseType={can_choose_type} />
+            <WorkOrderForm
+                assets={assets}
+                locations={locations}
+                options={options}
+                canChooseType={can_choose_type}
+                selectedAssetId={selected_asset_id}
+            />
         </>
     );
 }

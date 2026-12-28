@@ -418,6 +418,10 @@ func authorizeManage(r *web.Request, s *models.MaintenanceSchedule) error {
 }
 
 func renderForm(r *web.Request, schedule *models.MaintenanceSchedule) *web.Response {
+	if err := auth.Authorize(r, policies.ViewAnyAsset()); err != nil {
+		return web.Fail(err)
+	}
+
 	assetList, err := model.Query[models.Asset]().
 		WhereNotIn("status", []models.AssetStatus{models.AssetRetired}).
 		OrderBy("asset_code").
@@ -433,10 +437,9 @@ func renderForm(r *web.Request, schedule *models.MaintenanceSchedule) *web.Respo
 	if err != nil {
 		return web.Fail(err)
 	}
-
-	options := make([]workorders.AssetOption, 0, len(assetList))
-	for _, a := range assetList {
-		options = append(options, workorders.AssetOption{ID: a.ID, AssetCode: a.AssetCode, Name: a.Name, LocationID: a.LocationID})
+	options, err := workorders.AssetOptions(r, assetList)
+	if err != nil {
+		return web.Fail(err)
 	}
 
 	return inertia.RenderPage(FormPage{

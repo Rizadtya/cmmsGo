@@ -1,5 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import { type ChangeEvent, type FormEvent, type KeyboardEvent, useEffect, useId, useMemo, useState } from 'react';
+import AssetPreview, { assetOptionLabel } from '@/components/assets/AssetPreview';
 import FormField, { errorId, hintId } from '@/components/FormField';
 import Alert from '@/components/ui/Alert';
 import Button from '@/components/ui/Button';
@@ -36,10 +37,7 @@ interface Props {
     locations: Location[];
     options: WorkOrderOptions;
     canChooseType: boolean;
-}
-
-function assetLabel(asset: AssetOption): string {
-    return `${asset.asset_code} — ${asset.name}`;
+    selectedAssetId: number | null;
 }
 
 /** Joins ids for `aria-describedby`, or leaves the attribute out when there are none. */
@@ -47,10 +45,12 @@ function ids(...parts: Array<string | false | undefined>): string | undefined {
     return parts.filter(Boolean).join(' ') || undefined;
 }
 
-export default function WorkOrderForm({ assets, locations, options, canChooseType }: Props) {
+export default function WorkOrderForm({ assets, locations, options, canChooseType, selectedAssetId }: Props) {
+    const initialAsset =
+        selectedAssetId === null ? null : (assets.find((asset) => asset.id === selectedAssetId) ?? null);
     const { data, setData, transform, post, processing, errors, progress } = useForm({
-        asset_id: '' as number | '',
-        location_id: '' as number | '',
+        asset_id: (initialAsset?.id ?? '') as number | '',
+        location_id: (initialAsset?.location_id ?? '') as number | '',
         title: '',
         description: '',
         priority: (options.priorities.includes('medium') ? 'medium' : (options.priorities[0] ?? '')) as Priority | '',
@@ -61,7 +61,7 @@ export default function WorkOrderForm({ assets, locations, options, canChooseTyp
     const fieldErrors = errors as Record<string, string | undefined>;
     const nodes = useMemo(() => flattenLocationTree(locations), [locations]);
     const listId = useId();
-    const [query, setQuery] = useState('');
+    const [query, setQuery] = useState(() => (initialAsset ? assetOptionLabel(initialAsset) : ''));
     const [listOpen, setListOpen] = useState(false);
     const [activeIndex, setActiveIndex] = useState(-1);
     const [uploadError, setUploadError] = useState<string | null>(null);
@@ -71,13 +71,22 @@ export default function WorkOrderForm({ assets, locations, options, canChooseTyp
         () => (data.asset_id === '' ? null : (assets.find((asset) => asset.id === data.asset_id) ?? null)),
         [assets, data.asset_id],
     );
+    const selectedLocation = useMemo(
+        () =>
+            selectedAsset === null
+                ? null
+                : (nodes.find(({ location }) => location.id === selectedAsset.location_id)?.location ?? null),
+        [nodes, selectedAsset],
+    );
 
     const suggestions = useMemo(() => {
         const needle = query.trim().toLowerCase();
         if (selectedAsset || needle === '') {
             return [];
         }
-        return assets.filter((asset) => assetLabel(asset).toLowerCase().includes(needle)).slice(0, maxSuggestions);
+        return assets
+            .filter((asset) => assetOptionLabel(asset).toLowerCase().includes(needle))
+            .slice(0, maxSuggestions);
     }, [assets, query, selectedAsset]);
 
     const showList = listOpen && suggestions.length > 0;
@@ -129,12 +138,12 @@ export default function WorkOrderForm({ assets, locations, options, canChooseTyp
         setListOpen(true);
         setActiveIndex(-1);
         if (data.asset_id !== '') {
-            setData('asset_id', '');
+            setData((current) => ({ ...current, asset_id: '', location_id: '' }));
         }
     }
 
     function chooseAsset(asset: AssetOption) {
-        setQuery(assetLabel(asset));
+        setQuery(assetOptionLabel(asset));
         setListOpen(false);
         setActiveIndex(-1);
         setData((current) => ({ ...current, asset_id: asset.id, location_id: asset.location_id }));
@@ -142,8 +151,9 @@ export default function WorkOrderForm({ assets, locations, options, canChooseTyp
 
     function clearAsset() {
         setQuery('');
+        setListOpen(false);
         setActiveIndex(-1);
-        setData('asset_id', '');
+        setData((current) => ({ ...current, asset_id: '', location_id: '' }));
     }
 
     function onQueryKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -205,7 +215,7 @@ export default function WorkOrderForm({ assets, locations, options, canChooseTyp
                         <Input
                             id="title"
                             name="title"
-                            maxLength={200}
+                            maxLength={150}
                             placeholder="Contoh: AC ruang rapat tidak dingin"
                             value={data.title}
                             onChange={(event) => setData('title', event.target.value)}
@@ -303,16 +313,13 @@ export default function WorkOrderForm({ assets, locations, options, canChooseTyp
                                     : ''}
                             </p>
                             {selectedAsset && (
-                                <div className="flex flex-col gap-2 rounded-md border border-gray-200 bg-gray-50 p-3 sm:flex-row sm:items-center sm:justify-between">
-                                    <p className="min-w-0 text-sm break-words text-gray-700">
-                                        <span className="text-gray-600">Aset dipilih: </span>
-                                        <span className="font-medium text-gray-900">{assetLabel(selectedAsset)}</span>
-                                    </p>
+                                <div className="flex flex-col gap-2">
+                                    <AssetPreview asset={selectedAsset} location={selectedLocation} />
                                     <Button
                                         variant="secondary"
                                         onClick={clearAsset}
                                         leadingIcon={<Icon name="x" size="sm" />}
-                                        className="self-start sm:self-auto"
+                                        className="self-start"
                                     >
                                         Hapus pilihan
                                     </Button>

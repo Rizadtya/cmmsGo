@@ -1,6 +1,7 @@
 import { type FormEvent, useId, useState } from 'react';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import FormField, { errorId } from '@/components/FormField';
+import Alert from '@/components/ui/Alert';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
 import Icon from '@/components/ui/Icon';
@@ -103,6 +104,17 @@ function UsageForm({ workOrder }: Props) {
     const [quantity, setQuantity] = useState('1');
     const { processing, errors, notice, send } = useWorkflowRequest();
     const selected = options.find((option) => String(option.id) === partId);
+    const parsedQuantity = Number(quantity);
+    const validQuantity =
+        selected !== undefined &&
+        quantity.trim() !== '' &&
+        Number.isInteger(parsedQuantity) &&
+        parsedQuantity >= 1 &&
+        parsedQuantity <= selected.stock
+            ? parsedQuantity
+            : null;
+    const projectedStock = selected !== undefined && validQuantity !== null ? selected.stock - validQuantity : null;
+    const projectedLow = selected !== undefined && projectedStock !== null && projectedStock <= selected.min_stock;
 
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -141,7 +153,7 @@ function UsageForm({ workOrder }: Props) {
                             {options.map((option) => (
                                 <option key={option.id} value={option.id}>
                                     {option.part_number} — {option.name} (stok {formatNumber(option.stock)}{' '}
-                                    {option.unit})
+                                    {option.unit} · minimum {formatNumber(option.min_stock)} {option.unit})
                                 </option>
                             ))}
                         </Select>
@@ -166,6 +178,28 @@ function UsageForm({ workOrder }: Props) {
                     />
                 </FormField>
             </div>
+            {selected !== undefined && (selected.low_stock || projectedLow) && (
+                <Alert tone="warning" title="Perhatian stok">
+                    <div className="flex flex-col gap-1">
+                        {selected.low_stock && (
+                            <p>
+                                Stok saat ini {formatNumber(selected.stock)} {selected.unit}, sudah pada atau di bawah
+                                minimum {formatNumber(selected.min_stock)} {selected.unit}.
+                            </p>
+                        )}
+                        {projectedLow && projectedStock !== null && validQuantity !== null && (
+                            <p>
+                                Perkiraan setelah pemakaian {formatNumber(validQuantity)} {selected.unit}: stok menjadi{' '}
+                                {formatNumber(projectedStock)} {selected.unit}, pada atau di bawah minimum.
+                            </p>
+                        )}
+                        <p>
+                            Batas minimum hanya pengingat dan tidak memblokir pemakaian. Stok aktual tetap diperiksa
+                            saat data disimpan.
+                        </p>
+                    </div>
+                </Alert>
+            )}
             <Button
                 type="submit"
                 variant="secondary"

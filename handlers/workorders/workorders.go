@@ -15,6 +15,7 @@ import (
 	"go.laravel.com/model"
 	"go.laravel.com/pagination"
 	"go.laravel.com/storage"
+	"go.laravel.com/urls"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -79,6 +80,16 @@ func (f *Input) Rules(r *web.Request) (validation.Rules, error) {
 			),
 		),
 	), nil
+}
+
+type CreateQuery struct {
+	AssetID int64 `json:"asset_id"`
+}
+
+func (q *CreateQuery) Rules() validation.Rules {
+	return validation.For(q,
+		rule.Field(&q.AssetID, rule.Min(1)),
+	)
 }
 
 type WorkOrderView string
@@ -229,19 +240,44 @@ type IndexPage struct {
 
 func (IndexPage) Component() string { return "WorkOrders/Index" }
 
-// AssetOption lists a reportable asset on the create form.
+// AssetOption is the safe asset shape shared by work order and maintenance schedule forms.
 type AssetOption struct {
-	ID         int64  `json:"id"`
-	AssetCode  string `json:"asset_code"`
-	Name       string `json:"name"`
-	LocationID int64  `json:"location_id"`
+	ID          int64              `json:"id"`
+	AssetCode   string             `json:"asset_code"`
+	Name        string             `json:"name"`
+	LocationID  int64              `json:"location_id"`
+	Category    string             `json:"category"`
+	Status      models.AssetStatus `json:"status"`
+	Criticality models.Criticality `json:"criticality"`
+	PhotoURL    *string            `json:"photo_url"`
+}
+
+// AssetOptions maps assets to a narrow form DTO and exposes only a policy-protected photo URL.
+func AssetOptions(ctx context.Context, assets []models.Asset) ([]AssetOption, error) {
+	options := make([]AssetOption, 0, len(assets))
+	for _, asset := range assets {
+		option := AssetOption{
+			ID: asset.ID, AssetCode: asset.AssetCode, Name: asset.Name, LocationID: asset.LocationID,
+			Category: asset.Category, Status: asset.Status, Criticality: asset.Criticality,
+		}
+		if asset.PhotoPath != nil && *asset.PhotoPath != "" {
+			photoURL, err := urls.Route(ctx, "assets.photo.show", "asset", asset.ID)
+			if err != nil {
+				return nil, err
+			}
+			option.PhotoURL = &photoURL
+		}
+		options = append(options, option)
+	}
+	return options, nil
 }
 
 type CreatePage struct {
-	Assets        []AssetOption     `json:"assets"`
-	Locations     []models.Location `json:"locations"`
-	Options       Options           `json:"options"`
-	CanChooseType bool              `json:"can_choose_type"`
+	Assets          []AssetOption     `json:"assets"`
+	Locations       []models.Location `json:"locations"`
+	Options         Options           `json:"options"`
+	CanChooseType   bool              `json:"can_choose_type"`
+	SelectedAssetID *int64            `json:"selected_asset_id"`
 }
 
 func (CreatePage) Component() string { return "WorkOrders/Create" }
@@ -472,6 +508,13 @@ func Create(r *web.Request) *web.Response {
 	if err := auth.Authorize(r, policies.CreateWorkOrder()); err != nil {
 		return web.Fail(err)
 	}
+	if err := auth.Authorize(r, policies.ViewAnyAsset()); err != nil {
+		return web.Fail(err)
+	}
+	query, err := r.Query[CreateQuery]()
+	if err != nil {
+		return web.Fail(err)
+	}
 
 	assets, err := model.Query[models.Asset]().
 		WhereNotIn("status", []models.AssetStatus{models.AssetRetired}).
@@ -489,13 +532,22 @@ func Create(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	options := make([]AssetOption, 0, len(assets))
-	for _, a := range assets {
-		options = append(options, AssetOption{ID: a.ID, AssetCode: a.AssetCode, Name: a.Name, LocationID: a.LocationID})
+	options, err := AssetOptions(r, assets)
+	if err != nil {
+		return web.Fail(err)
+	}
+	var selectedAssetID *int64
+	for _, asset := range options {
+		if query.AssetID == asset.ID {
+			id := asset.ID
+			selectedAssetID = &id
+			break
+		}
 	}
 
 	return inertia.RenderPage(CreatePage{
 		Assets: options, Locations: locations, Options: newOptions(), CanChooseType: canChooseType,
+		SelectedAssetID: selectedAssetID,
 	})
 }
 

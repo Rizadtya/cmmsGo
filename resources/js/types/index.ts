@@ -388,6 +388,8 @@ export interface SparePartOption {
     name: string;
     unit: string;
     stock: number;
+    min_stock: number;
+    low_stock: boolean;
 }
 
 export interface AssetHold {
@@ -443,6 +445,10 @@ export interface AssetOption {
     asset_code: string;
     name: string;
     location_id: number;
+    category: AssetCategory;
+    status: AssetStatus;
+    criticality: Criticality;
+    photo_url: string | null;
 }
 
 export type StatusCounts = Record<WorkOrderStatus, number>;
@@ -462,6 +468,7 @@ export interface WorkOrdersCreateProps {
     locations: Location[];
     options: WorkOrderOptions;
     can_choose_type: boolean;
+    selected_asset_id: number | null;
 }
 
 export interface WorkOrdersShowProps {
