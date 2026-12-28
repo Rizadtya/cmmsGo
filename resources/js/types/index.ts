@@ -15,6 +15,13 @@ export type AssetCategory =
 export type WorkOrderStatus = 'open' | 'assigned' | 'in_progress' | 'on_hold' | 'completed' | 'cancelled';
 export type Priority = 'low' | 'medium' | 'high' | 'urgent';
 export type WorkOrderType = 'corrective' | 'preventive' | 'inspection';
+export type WorkOrderView =
+    | 'active'
+    | 'overdue'
+    | 'completed_this_month'
+    | 'mttr_this_month'
+    | 'attention'
+    | 'unassigned';
 export type AttachmentKind = 'problem' | 'completion';
 export type ActivityAction =
     | 'created'
@@ -34,6 +41,7 @@ export type ActivityAction =
     | 'stock_adjusted';
 export type Frequency = 'daily' | 'weekly' | 'monthly' | 'yearly' | 'custom';
 export type ScheduleStatus = 'active' | 'inactive';
+export type ScheduleDue = 'next_7_days';
 export type RejectReason =
     | 'role_not_allowed'
     | 'not_assignee'
@@ -398,6 +406,7 @@ export interface WorkOrderDetail extends WorkOrderRow {
 
 export interface WorkOrderFilters {
     q: string;
+    view: WorkOrderView | '';
     status: WorkOrderStatus | '';
     priority: Priority | '';
     type: WorkOrderType | '';
@@ -499,6 +508,7 @@ export interface ScheduleDetail extends ScheduleRow {
 
 export interface ScheduleFilters {
     q: string;
+    due: ScheduleDue | '';
     status: ScheduleStatus | '';
     frequency: Frequency | '';
     /** 0 means no filter. */

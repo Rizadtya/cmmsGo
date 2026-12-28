@@ -3,9 +3,44 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="theme-color" content="#ffffff">
+        <meta name="theme-color" content="#F4F7F6">
         <meta name="csrf-token" content="{{csrfToken}}">
         <link rel="icon" href="/favicon.ico">
+        <style>
+            html { background: #F4F7F6; }
+            html.dark { background: #0B151A; }
+        </style>
+        <script>
+            (function () {
+                var preference = 'system';
+                try {
+                    var stored = window.localStorage.getItem('cmms-theme');
+                    if (stored === 'light' || stored === 'dark' || stored === 'system') {
+                        preference = stored;
+                    }
+                } catch (_) {}
+
+                var dark = preference === 'dark' ||
+                    (preference === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                var root = document.documentElement;
+                root.classList.toggle('dark', dark);
+                root.classList.toggle('light', !dark);
+                root.dataset.theme = preference;
+                root.style.colorScheme = dark ? 'dark' : 'light';
+                document.querySelector('meta[name="theme-color"]').setAttribute(
+                    'content',
+                    dark ? '#0B151A' : '#F4F7F6'
+                );
+
+                try {
+                    root.dataset.sidebar = window.localStorage.getItem('cmms-sidebar-collapsed') === 'true'
+                        ? 'collapsed'
+                        : 'expanded';
+                } catch (_) {
+                    root.dataset.sidebar = 'expanded';
+                }
+            })();
+        </script>
         {{viteReactRefresh}}
         {{vite "resources/js/app.tsx" (print "resources/js/pages/" .Component ".tsx")}}
         {{.Head}}

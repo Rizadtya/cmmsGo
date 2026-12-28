@@ -20,8 +20,8 @@ export function DescriptionItem({ label, children, full = false, className }: It
 
     return (
         <div className={cx('min-w-0', full && 'sm:col-span-2', className)}>
-            <dt className="text-sm text-gray-600">{label}</dt>
-            <dd className="mt-1 text-sm break-words text-gray-900">{empty ? '—' : children}</dd>
+            <dt className="text-sm text-muted">{label}</dt>
+            <dd className="mt-1 text-sm break-words text-ink">{empty ? '—' : children}</dd>
         </div>
     );
 }

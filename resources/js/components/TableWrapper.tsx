@@ -15,11 +15,11 @@ export default function TableWrapper({ caption, children }: Props) {
             aria-label={caption}
             tabIndex={caption ? 0 : undefined}
             className={cx(
-                'w-full max-w-full overflow-x-auto rounded-lg border border-gray-200 bg-white',
+                'w-full max-w-full overflow-x-auto rounded-xl border border-border bg-surface shadow-xs',
                 caption && focusRing,
             )}
         >
-            <table className="min-w-full divide-y divide-gray-200 text-left text-sm">
+            <table className="min-w-full divide-y divide-border text-left text-sm">
                 {caption && <caption className="sr-only">{caption}</caption>}
                 {children}
             </table>

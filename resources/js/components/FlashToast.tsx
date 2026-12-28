@@ -108,14 +108,14 @@ function ToastMessage({ toast, onDismiss }: { toast: Toast; onDismiss: () => voi
                 }
             }}
             className={cx(
-                'pointer-events-auto flex w-full items-start gap-3 rounded-lg border border-l-4 border-gray-200 bg-white py-3 pr-2 pl-4 text-sm text-gray-900 shadow-lg transition duration-200 ease-out starting:-translate-y-2 starting:opacity-0 motion-reduce:transition-none',
-                isError ? 'border-l-red-600' : 'border-l-green-600',
+                'pointer-events-auto flex w-full items-start gap-3 rounded-xl border border-l-4 border-border bg-surface py-3 pr-2 pl-4 text-sm text-ink shadow-xl transition duration-200 ease-out starting:-translate-y-2 starting:opacity-0 motion-reduce:transition-none',
+                isError ? 'border-l-red-600 dark:border-l-red-400' : 'border-l-green-600 dark:border-l-green-400',
                 leaving && '-translate-y-2 opacity-0',
             )}
         >
             <Icon
                 name={isError ? 'alert' : 'check'}
-                className={cx('mt-0.5', isError ? 'text-red-600' : 'text-green-600')}
+                className={cx('mt-0.5', isError ? 'text-status-danger' : 'text-status-success')}
             />
             <p className="min-w-0 flex-1 py-0.5 break-words">
                 <span className="sr-only">{isError ? 'Gagal: ' : 'Berhasil: '}</span>

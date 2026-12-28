@@ -1,11 +1,12 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source '../js';
 
 @source not '../../storage';
 
 @theme {
-    /* The single accent (teal). Use it only for things that can be clicked or are selected; never for status badges. */
     --color-brand-50: #f0fdfa;
     --color-brand-100: #ccfbf1;
     --color-brand-200: #99f6e4;
@@ -18,10 +19,7 @@
         ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
-    /*
-     * Entrance for content as it first appears. Opacity only and no fill mode: a transform, or a lingering
-     * animation, would trap fixed dialogs rendered inside the animated element.
-     */
+    /* Opacity-only entrance prevents fixed dialogs inside the content from gaining a transformed container. */
     --animate-fade-in: fade-in 200ms ease-out;
 
     @keyframes fade-in {
@@ -31,14 +29,283 @@
     }
 }
 
+@theme inline {
+    --color-canvas: var(--app-canvas);
+    --color-surface: var(--app-surface);
+    --color-surface-raised: var(--app-surface-raised);
+    --color-subtle: var(--app-subtle);
+    --color-ink: var(--app-ink);
+    --color-muted: var(--app-muted);
+    --color-border: var(--app-border);
+    --color-focus: var(--app-focus);
+    --color-brand: var(--app-brand);
+    --color-selected: var(--app-selected);
+    --color-selected-ink: var(--app-selected-ink);
+    --color-sidebar: var(--app-sidebar);
+    --color-sidebar-ink: var(--app-sidebar-ink);
+    --color-sidebar-muted: var(--app-sidebar-muted);
+    --color-sidebar-border: var(--app-sidebar-border);
+    --color-status-info: var(--app-status-info);
+    --color-status-success: var(--app-status-success);
+    --color-status-warning: var(--app-status-warning);
+    --color-status-danger: var(--app-status-danger);
+}
+
 @layer base {
-    html {
+    :root {
         color-scheme: light;
+        --app-canvas: #f4f7f6;
+        --app-surface: #ffffff;
+        --app-surface-raised: #f9fbfa;
+        --app-subtle: #edf2f0;
+        --app-ink: #17211f;
+        --app-muted: #64716e;
+        --app-border: #d6e0dd;
+        --app-focus: #0d9488;
+        --app-brand: #0f766e;
+        --app-selected: #ccfbf1;
+        --app-selected-ink: #134e4a;
+        --app-sidebar: #102a2a;
+        --app-sidebar-ink: #f0fdfa;
+        --app-sidebar-muted: #a7c7c4;
+        --app-sidebar-border: #2b4a49;
+        --app-status-info: #2563eb;
+        --app-status-success: #15803d;
+        --app-status-warning: #a16207;
+        --app-status-danger: #dc2626;
+    }
+
+    :root.dark {
+        color-scheme: dark;
+        --app-canvas: #0b151a;
+        --app-surface: #122127;
+        --app-surface-raised: #182a30;
+        --app-subtle: #203238;
+        --app-ink: #e7efed;
+        --app-muted: #a5b4b0;
+        --app-border: #31444a;
+        --app-focus: #5eead4;
+        --app-brand: #0f766e;
+        --app-selected: #173d3c;
+        --app-selected-ink: #ccfbf1;
+        --app-sidebar: #0a2024;
+        --app-sidebar-ink: #ecfdf9;
+        --app-sidebar-muted: #9bc4c0;
+        --app-sidebar-border: #29464a;
+        --app-status-info: #60a5fa;
+        --app-status-success: #4ade80;
+        --app-status-warning: #facc15;
+        --app-status-danger: #f87171;
+    }
+
+    html {
+        min-height: 100%;
+        background: var(--app-canvas);
     }
 
     body {
+        min-height: 100%;
+        background: var(--app-canvas);
+        color: var(--app-ink);
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
+    }
+
+    ::selection {
+        background: var(--app-selected);
+        color: var(--app-selected-ink);
+    }
+}
+
+/* Keep legacy gray/white utility usage readable until each domain screen adopts the semantic tokens. */
+@layer utilities {
+    :where(.dark) .bg-white {
+        background-color: var(--app-surface);
+    }
+
+    :where(.dark) .bg-gray-50 {
+        background-color: var(--app-canvas);
+    }
+
+    :where(.dark) .bg-gray-100 {
+        background-color: var(--app-subtle);
+    }
+
+    :where(.dark) .bg-gray-200 {
+        background-color: var(--app-border);
+    }
+
+    :where(.dark) .text-gray-900,
+    :where(.dark) .text-gray-800,
+    :where(.dark) .text-gray-700 {
+        color: var(--app-ink);
+    }
+
+    :where(.dark) .text-gray-600,
+    :where(.dark) .text-gray-500,
+    :where(.dark) .text-gray-400 {
+        color: var(--app-muted);
+    }
+
+    :where(.dark) .border-gray-100,
+    :where(.dark) .border-gray-200,
+    :where(.dark) .border-gray-300 {
+        border-color: var(--app-border);
+    }
+
+    :where(.dark) .divide-gray-100 > :not(:last-child),
+    :where(.dark) .divide-gray-200 > :not(:last-child),
+    :where(.dark) .divide-gray-300 > :not(:last-child) {
+        border-color: var(--app-border);
+    }
+
+    :where(.dark) .hover\:bg-gray-50:hover,
+    :where(.dark) .hover\:bg-gray-100:hover {
+        background-color: var(--app-subtle);
+    }
+
+    :where(.dark) .hover\:text-gray-900:hover {
+        color: var(--app-ink);
+    }
+
+    :where(.dark) .active\:bg-gray-100:active,
+    :where(.dark) .active\:bg-gray-200:active {
+        background-color: var(--app-border);
+    }
+
+    :where(.dark) .disabled\:bg-gray-100:disabled {
+        background-color: var(--app-subtle);
+    }
+
+    :where(.dark) .disabled\:text-gray-500:disabled {
+        color: var(--app-muted);
+    }
+
+    :where(.dark) .text-red-600,
+    :where(.dark) .text-red-700,
+    :where(.dark) .text-red-800 {
+        color: var(--app-status-danger);
+    }
+
+    :where(.dark) .text-green-600,
+    :where(.dark) .text-green-700,
+    :where(.dark) .text-green-800 {
+        color: var(--app-status-success);
+    }
+
+    :where(.dark) .text-yellow-600,
+    :where(.dark) .text-yellow-700,
+    :where(.dark) .text-yellow-800,
+    :where(.dark) .text-yellow-900 {
+        color: var(--app-status-warning);
+    }
+
+    :where(.dark) .text-orange-600,
+    :where(.dark) .text-orange-700,
+    :where(.dark) .text-orange-800 {
+        color: #fdba74;
+    }
+
+    :where(.dark) .text-blue-600,
+    :where(.dark) .text-blue-700,
+    :where(.dark) .text-blue-800 {
+        color: var(--app-status-info);
+    }
+
+    :where(.dark) .bg-red-50 {
+        background-color: color-mix(in srgb, var(--app-status-danger) 14%, transparent);
+    }
+
+    :where(.dark) .bg-green-50 {
+        background-color: color-mix(in srgb, var(--app-status-success) 14%, transparent);
+    }
+
+    :where(.dark) .bg-yellow-50 {
+        background-color: color-mix(in srgb, var(--app-status-warning) 14%, transparent);
+    }
+
+    :where(.dark) .bg-orange-50 {
+        background-color: rgb(124 45 18 / 45%);
+    }
+
+    :where(.dark) .bg-blue-50 {
+        background-color: color-mix(in srgb, var(--app-status-info) 14%, transparent);
+    }
+
+    :where(.dark) .border-red-200,
+    :where(.dark) .border-green-200,
+    :where(.dark) .border-yellow-200,
+    :where(.dark) .border-orange-200,
+    :where(.dark) .border-blue-200 {
+        border-color: var(--app-border);
+    }
+}
+
+@media (min-width: 64rem) {
+    html[data-sidebar='collapsed'] #desktop-sidebar {
+        width: 5rem;
+    }
+
+    html[data-sidebar='collapsed'] #app-shell {
+        padding-left: 5rem;
+    }
+
+    html[data-sidebar='collapsed'] #desktop-sidebar > :first-child,
+    html[data-sidebar='collapsed'] #desktop-sidebar .sidebar-brand,
+    html[data-sidebar='collapsed'] #desktop-sidebar .sidebar-nav-link,
+    html[data-sidebar='collapsed'] #desktop-sidebar .sidebar-profile,
+    html[data-sidebar='collapsed'] #desktop-sidebar .sidebar-collapse-button {
+        justify-content: center;
+    }
+
+    html[data-sidebar='collapsed'] #desktop-sidebar > :first-child {
+        padding-inline: 0.75rem;
+    }
+
+    html[data-sidebar='collapsed'] #desktop-sidebar .sidebar-brand {
+        padding-right: 0;
+    }
+
+    html[data-sidebar='collapsed'] #desktop-sidebar .sidebar-menu,
+    html[data-sidebar='collapsed'] #desktop-sidebar .sidebar-footer {
+        padding-inline: 0.5rem;
+    }
+
+    html[data-sidebar='collapsed'] #desktop-sidebar .sidebar-nav-link,
+    html[data-sidebar='collapsed'] #desktop-sidebar .sidebar-collapse-button {
+        gap: 0;
+        padding-inline: 0.5rem;
+    }
+
+    html[data-sidebar='collapsed'] #desktop-sidebar .sidebar-profile {
+        gap: 0;
+        padding-inline: 0;
+    }
+
+    html[data-sidebar='collapsed'] #desktop-sidebar .sidebar-active-marker {
+        display: none;
+    }
+
+    html[data-sidebar='collapsed'] #desktop-sidebar .sidebar-brand-label,
+    html[data-sidebar='collapsed'] #desktop-sidebar .sidebar-section-label,
+    html[data-sidebar='collapsed'] #desktop-sidebar .sidebar-nav-label,
+    html[data-sidebar='collapsed'] #desktop-sidebar .sidebar-profile-copy,
+    html[data-sidebar='collapsed'] #desktop-sidebar .sidebar-collapse-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border-width: 0;
+    }
+}
+
+@media (min-width: 48rem) {
+    :where(.dark) .md\:bg-transparent {
+        background-color: transparent;
     }
 }
 

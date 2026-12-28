@@ -32,17 +32,17 @@ export default function ErrorPage({ error }: Props) {
     const { title, message } = errorTexts[error.status] ?? serverError;
 
     const content = (
-        <Card className="mx-auto w-full max-w-md shadow-sm">
+        <Card className="mx-auto w-full max-w-md">
             <div className="flex flex-col items-center px-2 py-6 text-center">
-                <span className="flex size-12 items-center justify-center rounded-full bg-gray-100 text-gray-600">
+                <span className="flex size-12 items-center justify-center rounded-full bg-subtle text-muted">
                     <Icon name="alert" size="lg" />
                 </span>
-                <p className="mt-4 text-4xl font-bold tracking-tight text-gray-500 tabular-nums">
+                <p className="mt-4 text-4xl font-bold tracking-tight text-muted tabular-nums">
                     <span className="sr-only">Kode status </span>
                     {error.status}
                 </p>
-                <h1 className="mt-2 text-xl font-semibold text-gray-900">{title}</h1>
-                <p className="mt-2 text-sm text-gray-600">{message}</p>
+                <h1 className="mt-2 text-2xl leading-tight font-semibold tracking-tight text-ink">{title}</h1>
+                <p className="mt-2 text-sm text-muted">{message}</p>
                 <div className="mt-6">
                     {signedIn ? (
                         <LinkButton href="/dashboard" leadingIcon={<Icon name="arrow-left" size="sm" />}>
@@ -62,7 +62,7 @@ export default function ErrorPage({ error }: Props) {
             {signedIn ? (
                 <div className="py-10 sm:py-16">{content}</div>
             ) : (
-                <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-12 text-gray-900">
+                <main className="flex min-h-screen items-center justify-center bg-canvas px-4 py-12 text-ink">
                     {content}
                 </main>
             )}

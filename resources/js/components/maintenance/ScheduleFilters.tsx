@@ -2,13 +2,15 @@ import { router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
+import { cx, focusRing } from '@/components/ui/classes';
 import Icon from '@/components/ui/Icon';
 import Input from '@/components/ui/Input';
 import Select from '@/components/ui/Select';
 import { frequencyLabels, label, scheduleStatusLabels } from '@/lib/labels';
-import type { ScheduleFilters as Filters, ScheduleOptions, UserRef } from '@/types';
+import type { ScheduleDue, ScheduleFilters as Filters, ScheduleOptions, UserRef } from '@/types';
 
 const searchDelay = 300;
+const dueNext7Days: ScheduleDue = 'next_7_days';
 
 type Values = Omit<Filters, 'page'>;
 
@@ -26,6 +28,9 @@ export function queryParams(values: Values): Record<string, string | number> {
     const q = values.q.trim();
     if (q !== '') {
         params.q = q;
+    }
+    if (values.due !== '') {
+        params.due = values.due;
     }
     if (values.status !== '') {
         params.status = values.status;
@@ -48,11 +53,40 @@ export function resetScheduleFilters() {
     router.get('/maintenance-schedules', {}, { replace: true });
 }
 
+interface ActiveFilterChipProps {
+    text: string;
+    onRemove: () => void;
+}
+
+function ActiveFilterChip({ text, onRemove }: ActiveFilterChipProps) {
+    return (
+        <button
+            type="button"
+            onClick={onRemove}
+            aria-label={`Hapus filter ${text}`}
+            className={cx(
+                'inline-flex min-h-9 min-w-0 max-w-full items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-2.5 text-sm font-medium text-brand-800 hover:bg-brand-100 dark:border-brand-800 dark:bg-selected dark:text-selected-ink dark:hover:bg-brand-900/70',
+                focusRing,
+            )}
+        >
+            <span className="truncate">{text}</span>
+            <Icon name="x" size="sm" className="shrink-0" />
+        </button>
+    );
+}
+
+interface ActiveFilter {
+    key: string;
+    text: string;
+    remove: () => void;
+}
+
 const labelClass = 'text-sm font-medium text-gray-700';
 
 export default function ScheduleFilters({ filters, options, technicians, canManage }: Props) {
     const [values, setValues] = useState<Values>({
         q: filters.q,
+        due: filters.due,
         status: filters.status,
         frequency: filters.frequency,
         assigned_to: filters.assigned_to,
@@ -73,6 +107,11 @@ export default function ScheduleFilters({ filters, options, technicians, canMana
         router.get('/maintenance-schedules', queryParams(next), { preserveState: true, replace: true });
     }
 
+    function update(next: Values) {
+        setValues(next);
+        visit(next);
+    }
+
     function search(q: string) {
         const next = { ...values, q };
         setValues(next);
@@ -84,21 +123,78 @@ export default function ScheduleFilters({ filters, options, technicians, canMana
     }
 
     function change<K extends keyof Values>(key: K, value: Values[K]) {
-        const next = { ...values, [key]: value };
-        setValues(next);
-        visit(next);
+        update({ ...values, [key]: value });
     }
 
     function reset() {
-        const next: Values = { q: '', status: '', frequency: '', assigned_to: 0 };
-        setValues(next);
-        visit(next);
+        update({ q: '', due: '', status: '', frequency: '', assigned_to: 0 });
     }
 
     const active = hasActiveFilters(values);
+    const activeFilters: ActiveFilter[] = [];
+    const searchTerm = values.q.trim();
+    if (searchTerm !== '') {
+        activeFilters.push({ key: 'q', text: `Pencarian: ${searchTerm}`, remove: () => change('q', '') });
+    }
+    if (values.due === dueNext7Days) {
+        activeFilters.push({
+            key: 'due',
+            text: 'Jatuh tempo ≤ 7 hari',
+            remove: () => change('due', ''),
+        });
+    }
+    if (values.status !== '') {
+        activeFilters.push({
+            key: 'status',
+            text: `Status: ${label(scheduleStatusLabels, values.status)}`,
+            remove: () => change('status', ''),
+        });
+    }
+    if (values.frequency !== '') {
+        activeFilters.push({
+            key: 'frequency',
+            text: `Frekuensi: ${label(frequencyLabels, values.frequency)}`,
+            remove: () => change('frequency', ''),
+        });
+    }
+    if (values.assigned_to > 0) {
+        const technician = technicians?.find((candidate) => candidate.id === values.assigned_to);
+        activeFilters.push({
+            key: 'assigned_to',
+            text: `Teknisi: ${technician?.name ?? values.assigned_to}`,
+            remove: () => change('assigned_to', 0),
+        });
+    }
 
     return (
         <Card padding="sm" className="mb-4">
+            <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Filter cepat jadwal PM">
+                <button
+                    type="button"
+                    aria-pressed={values.due === dueNext7Days}
+                    onClick={() => change('due', values.due === dueNext7Days ? '' : dueNext7Days)}
+                    className={cx(
+                        'inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors sm:min-h-9',
+                        focusRing,
+                        values.due === dueNext7Days
+                            ? 'bg-brand-700 text-white shadow-xs'
+                            : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50',
+                    )}
+                >
+                    <span className="truncate">Jatuh tempo ≤ 7 hari</span>
+                    {values.due === dueNext7Days && <Icon name="x" size="sm" className="shrink-0" />}
+                </button>
+            </div>
+
+            {activeFilters.length > 0 && (
+                <div className="mb-3 flex min-w-0 flex-wrap items-center gap-2" role="group" aria-label="Filter aktif">
+                    <span className="text-sm font-medium text-gray-700">Filter aktif:</span>
+                    {activeFilters.map((filter) => (
+                        <ActiveFilterChip key={filter.key} text={filter.text} onRemove={filter.remove} />
+                    ))}
+                </div>
+            )}
+
             <form
                 role="search"
                 aria-label="Filter jadwal preventive maintenance"

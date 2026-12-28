@@ -80,7 +80,7 @@ export default function AssetStatusPanel({ workOrder }: Props) {
                         {choices.map((value) => (
                             <label
                                 key={value}
-                                className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-gray-300 px-3 text-sm text-gray-900 hover:bg-gray-50 has-checked:border-brand-700 has-checked:bg-brand-50 has-focus-visible:ring-2 has-focus-visible:ring-brand-600 has-focus-visible:ring-offset-2"
+                                className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border bg-surface px-3 text-sm text-ink hover:bg-subtle has-checked:border-brand-700 has-checked:bg-selected has-focus-visible:ring-2 has-focus-visible:ring-focus has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-surface"
                             >
                                 <input
                                     type="radio"

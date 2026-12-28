@@ -5,7 +5,10 @@ import { configureEcho } from '@laravel/echo-react';
 import AppLayout from '@/layouts/AppLayout';
 import GuestLayout from '@/layouts/GuestLayout';
 import { realtimeEnabled } from '@/lib/realtime';
+import { initializeTheme } from '@/lib/theme';
 import type { SharedProps } from '@/types';
+
+initializeTheme();
 
 if (realtimeEnabled) {
     configureEcho({ broadcaster: 'reverb', namespace: false });

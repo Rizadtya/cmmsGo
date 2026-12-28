@@ -11,24 +11,26 @@ import {
 } from '@/lib/labels';
 
 import { cx, fadeIn, type Tone } from '@/components/ui/classes';
+import Icon from '@/components/ui/Icon';
 
-// Text is -700/-800 on a -50/-100 fill so every tone stays at or above WCAG AA (4.5:1) for small text.
 const toneClasses: Record<Tone, string> = {
-    gray: 'bg-gray-100 text-gray-700 ring-gray-200',
-    green: 'bg-green-50 text-green-800 ring-green-200',
-    yellow: 'bg-yellow-50 text-yellow-800 ring-yellow-200',
-    orange: 'bg-orange-50 text-orange-800 ring-orange-200',
-    red: 'bg-red-50 text-red-700 ring-red-200',
-    blue: 'bg-blue-50 text-blue-700 ring-blue-200',
+    gray: 'bg-subtle text-ink ring-border',
+    green: 'bg-green-50 text-green-800 ring-green-200 dark:bg-green-950/60 dark:text-green-200 dark:ring-green-800',
+    yellow: 'bg-yellow-50 text-yellow-800 ring-yellow-200 dark:bg-yellow-950/60 dark:text-yellow-200 dark:ring-yellow-800',
+    orange: 'bg-orange-50 text-orange-800 ring-orange-200 dark:bg-orange-950/60 dark:text-orange-200 dark:ring-orange-800',
+    red: 'bg-red-50 text-red-700 ring-red-200 dark:bg-red-950/60 dark:text-red-200 dark:ring-red-800',
+    blue: 'bg-blue-50 text-blue-700 ring-blue-200 dark:bg-blue-950/60 dark:text-blue-200 dark:ring-blue-800',
+    indigo: 'bg-indigo-50 text-indigo-700 ring-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-200 dark:ring-indigo-800',
 };
 
 const dotClasses: Record<Tone, string> = {
-    gray: 'bg-gray-500',
-    green: 'bg-green-600',
-    yellow: 'bg-yellow-500',
-    orange: 'bg-orange-500',
-    red: 'bg-red-600',
-    blue: 'bg-blue-600',
+    gray: 'bg-gray-500 dark:bg-gray-400',
+    green: 'bg-green-600 dark:bg-green-400',
+    yellow: 'bg-yellow-500 dark:bg-yellow-400',
+    orange: 'bg-orange-500 dark:bg-orange-400',
+    red: 'bg-red-600 dark:bg-red-400',
+    blue: 'bg-blue-600 dark:bg-blue-400',
+    indigo: 'bg-indigo-600 dark:bg-indigo-400',
 };
 
 interface BadgeProps {
@@ -136,7 +138,7 @@ export function ActiveBadge({ active, dot }: { active: boolean } & DotProps) {
 
 const workOrderStatusTones: Record<string, Tone> = {
     open: 'blue',
-    assigned: 'gray',
+    assigned: 'indigo',
     in_progress: 'yellow',
     on_hold: 'orange',
     completed: 'green',
@@ -164,6 +166,7 @@ export function workOrderStatusFill(status: string): string {
 export function WorkOrderStatusBadge({ status, dot }: { status: string } & DotProps) {
     return (
         <Badge dot={dot} tone={workOrderStatusTones[status] ?? 'gray'}>
+            {status === 'cancelled' && <Icon name="x" size="sm" />}
             {label(workOrderStatusLabels, status)}
         </Badge>
     );

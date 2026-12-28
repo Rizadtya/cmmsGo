@@ -32,6 +32,7 @@ const (
 
 	statusActive   = "active"
 	statusInactive = "inactive"
+	dueNext7Days   = "next_7_days"
 )
 
 // Input is the create and update form. created_by, is_active, next_due_at, and
@@ -71,6 +72,7 @@ func (f *Input) Rules(r *web.Request) (validation.Rules, error) {
 // r.QueryInto and fall back to their zero value.
 type Filters struct {
 	Q          string           `json:"q"`
+	Due        string           `json:"due"`
 	Status     string           `json:"status"`
 	Frequency  models.Frequency `json:"frequency"`
 	AssignedTo int64            `json:"assigned_to"`
@@ -81,6 +83,7 @@ func (f *Filters) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Page, rule.Min(1)),
 		rule.Field(&f.Q, rule.Max(100)),
+		rule.Field(&f.Due, rule.In(dueNext7Days)),
 		rule.Field(&f.Status, rule.In(statusActive, statusInactive)),
 		rule.Field(&f.Frequency, rule.In(models.Frequencies...)),
 		rule.Field(&f.AssignedTo, rule.Min(1)),
@@ -194,7 +197,10 @@ func visibleSchedules(u *models.User, q *model.Builder[models.MaintenanceSchedul
 	return q.WhereEq("assignee_id", u.ID)
 }
 
-func applyFilters(q *model.Builder[models.MaintenanceSchedule], f Filters) *model.Builder[models.MaintenanceSchedule] {
+func applyFilters(q *model.Builder[models.MaintenanceSchedule], f Filters, today date.Date) *model.Builder[models.MaintenanceSchedule] {
+	if f.Due == dueNext7Days {
+		q = q.WhereLe("next_due_at", today.AddDays(7))
+	}
 	switch f.Status {
 	case statusActive:
 		q = q.WhereEq("is_active", true)
@@ -231,7 +237,8 @@ func Index(r *web.Request) *web.Response {
 		filters.AssignedTo = 0
 	}
 
-	query := applyFilters(visibleSchedules(user, model.Query[models.MaintenanceSchedule]()), filters).
+	today := date.TodayIn(r, workorders.WIB)
+	query := applyFilters(visibleSchedules(user, model.Query[models.MaintenanceSchedule]()), filters, today).
 		With("asset").With("location").With("assignee").
 		OrderBy("next_due_at").OrderBy("id")
 	pg := r.Page(perPage)
@@ -246,7 +253,6 @@ func Index(r *web.Request) *web.Response {
 		}
 	}
 
-	today := date.TodayIn(r, workorders.WIB)
 	view := IndexPage{
 		Schedules: page.Map(func(s models.MaintenanceSchedule) ScheduleRow { return toRow(s, today) }).WithQueryString(),
 		Filters:   filters,

@@ -21,7 +21,7 @@ export default function PageHeader({ title, description, actions, back, classNam
                 <Link
                     href={back.href}
                     className={cx(
-                        'inline-flex min-h-10 items-center gap-1 self-start rounded-md text-sm font-medium text-gray-600 hover:text-gray-900',
+                        'inline-flex min-h-10 items-center gap-1 self-start rounded-lg text-sm font-medium text-muted hover:text-ink',
                         focusRing,
                     )}
                 >
@@ -31,8 +31,10 @@ export default function PageHeader({ title, description, actions, back, classNam
             )}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
-                    <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
-                    {description !== undefined && <p className="mt-1 text-sm text-gray-600">{description}</p>}
+                    <h1 className="text-2xl leading-tight font-semibold tracking-tight text-ink sm:text-[1.75rem]">
+                        {title}
+                    </h1>
+                    {description !== undefined && <p className="mt-1.5 text-sm text-muted">{description}</p>}
                 </div>
                 {actions !== undefined && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
             </div>

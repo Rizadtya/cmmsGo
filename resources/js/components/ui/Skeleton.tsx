@@ -3,9 +3,9 @@ import { cx } from './classes';
 
 const defaultLabel = 'Memuat…';
 
-/** A single grey placeholder block; size it with `className` (e.g. `h-4 w-32`). Hidden from assistive tech. */
+/** A single neutral placeholder block; size it with `className`. Hidden from assistive tech. */
 export function Skeleton({ className }: { className?: string }) {
-    return <div aria-hidden="true" className={cx('animate-pulse rounded-md bg-gray-200', className)} />;
+    return <div aria-hidden="true" className={cx('animate-pulse rounded-lg bg-border', className)} />;
 }
 
 function Status({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
@@ -55,7 +55,10 @@ export function SkeletonCards({ count = 4, label = defaultLabel, className }: Gr
     return (
         <Status label={label} className={cx('grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4', className)}>
             {Array.from({ length: count }, (_, index) => (
-                <div key={index} className="flex flex-col gap-3 rounded-lg border border-gray-200 bg-white p-4">
+                <div
+                    key={index}
+                    className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4 shadow-xs"
+                >
                     <Skeleton className="h-4 w-24" />
                     <Skeleton className="h-8 w-16" />
                     <Skeleton className="h-3 w-32" />
@@ -73,13 +76,13 @@ export function SkeletonTable({
     className,
 }: GroupProps & { rows?: number; columns?: number }) {
     return (
-        <Status label={label} className={cx('overflow-hidden rounded-lg border border-gray-200 bg-white', className)}>
-            <div className="flex gap-4 border-b border-gray-200 bg-gray-50 px-4 py-3">
+        <Status label={label} className={cx('overflow-hidden rounded-xl border border-border bg-surface', className)}>
+            <div className="flex gap-4 border-b border-border bg-surface-raised px-4 py-3">
                 {Array.from({ length: columns }, (_, index) => (
                     <Skeleton key={index} className="h-3 flex-1" />
                 ))}
             </div>
-            <div className="divide-y divide-gray-200">
+            <div className="divide-y divide-border">
                 {Array.from({ length: rows }, (_, row) => (
                     <div key={row} className="flex gap-4 px-4 py-3">
                         {Array.from({ length: columns }, (_, column) => (

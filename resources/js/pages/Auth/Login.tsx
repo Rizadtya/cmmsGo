@@ -29,8 +29,8 @@ export default function Login() {
         <>
             <Head title="Masuk" />
             <div className="mb-6">
-                <h1 className="text-xl font-semibold text-gray-900">Masuk ke akun Anda</h1>
-                <p className="mt-1 text-sm text-gray-600">Gunakan email dan kata sandi yang terdaftar.</p>
+                <h1 className="text-2xl leading-tight font-semibold tracking-tight text-ink">Masuk ke akun Anda</h1>
+                <p className="mt-1.5 text-sm text-muted">Gunakan email dan kata sandi yang terdaftar.</p>
             </div>
 
             {generalErrors.length > 0 && (

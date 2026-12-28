@@ -80,10 +80,31 @@ func (f *Input) Rules(r *web.Request) (validation.Rules, error) {
 	), nil
 }
 
+type WorkOrderView string
+
+const (
+	ViewActive             WorkOrderView = "active"
+	ViewOverdue            WorkOrderView = "overdue"
+	ViewCompletedThisMonth WorkOrderView = "completed_this_month"
+	ViewMTTRThisMonth      WorkOrderView = "mttr_this_month"
+	ViewAttention          WorkOrderView = "attention"
+	ViewUnassigned         WorkOrderView = "unassigned"
+)
+
+var workOrderViews = []WorkOrderView{
+	ViewActive,
+	ViewOverdue,
+	ViewCompletedThisMonth,
+	ViewMTTRThisMonth,
+	ViewAttention,
+	ViewUnassigned,
+}
+
 // Filters are the list query parameters. Invalid values are dropped by
 // r.QueryInto and fall back to their zero value.
 type Filters struct {
 	Q           string                 `json:"q"`
+	View        WorkOrderView          `json:"view"`
 	Status      models.WorkOrderStatus `json:"status"`
 	Priority    models.Priority        `json:"priority"`
 	Type        models.WorkOrderType   `json:"type"`
@@ -97,6 +118,7 @@ func (f *Filters) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Page, rule.Min(1)),
 		rule.Field(&f.Q, rule.Max(100)),
+		rule.Field(&f.View, rule.In(workOrderViews...)),
 		rule.Field(&f.Status, rule.In(models.WorkOrderStatuses...)),
 		rule.Field(&f.Priority, rule.In(models.Priorities...)),
 		rule.Field(&f.Type, rule.In(models.WorkOrderTypes...)),
@@ -218,7 +240,9 @@ func Index(r *web.Request) *web.Response {
 		filters.CreatedFrom, filters.CreatedTo = filters.CreatedTo, filters.CreatedFrom
 	}
 
-	query := applyFilters(VisibleTo(user, model.Query[models.WorkOrder]()), filters).
+	today := date.TodayIn(r, WIB)
+	query := applyView(VisibleTo(user, model.Query[models.WorkOrder]()), filters.View, today)
+	query = applyFilters(query, filters).
 		With("asset").With("location").With("assignee").
 		OrderByDesc("created_at").OrderByDesc("id")
 	pg := r.Page(perPage)
@@ -230,7 +254,7 @@ func Index(r *web.Request) *web.Response {
 			return paginate(ctx, query, pg)
 		}).LiveOn(ListChannel(user), events.WorkOrderCreated{}, events.WorkOrderAssigned{},
 			events.WorkOrderStatusUpdated{}, events.WorkOrderUpdated{}).Throttle(2 * time.Second),
-		// Rescue keeps the list up when the count query fails; the client shows its error state.
+		// Rescue keeps the list and status controls available when the count query fails.
 		StatusCounts: inertia.Defer(func(ctx context.Context) (map[models.WorkOrderStatus]int, error) {
 			return statusCounts(ctx, VisibleTo(user, model.Query[models.WorkOrder]()))
 		}).Rescue(),
@@ -258,6 +282,38 @@ func ListChannel(u *models.User) broadcast.Channel {
 		return broadcast.Private("work-orders")
 	}
 	return broadcast.Private(fmt.Sprintf("users.%d.work-orders", u.ID))
+}
+
+func applyView(q *model.Builder[models.WorkOrder], view WorkOrderView, today date.Date) *model.Builder[models.WorkOrder] {
+	nonterminal := []models.WorkOrderStatus{models.StatusCompleted, models.StatusCancelled}
+	monthStart := date.Date{Year: today.Year, Month: today.Month, Day: 1}
+	monthEnd := monthStart.AddMonths(1)
+
+	switch view {
+	case ViewActive:
+		return q.WhereNotIn("status", nonterminal)
+	case ViewOverdue:
+		return q.WhereNotIn("status", nonterminal).WhereLt("due_date", today)
+	case ViewCompletedThisMonth:
+		return q.WhereEq("status", models.StatusCompleted).
+			WhereGe("completed_at", monthStart.In(WIB)).
+			WhereLt("completed_at", monthEnd.In(WIB))
+	case ViewMTTRThisMonth:
+		return q.WhereEq("type", models.TypeCorrective).
+			WhereEq("status", models.StatusCompleted).
+			WhereNotNull("started_at").
+			WhereGe("completed_at", monthStart.In(WIB)).
+			WhereLt("completed_at", monthEnd.In(WIB))
+	case ViewAttention:
+		return q.WhereNotIn("status", nonterminal).
+			WhereGroup(func(g *model.Builder[models.WorkOrder]) *model.Builder[models.WorkOrder] {
+				return g.WhereLt("due_date", today).OrWhereEq("priority", models.PriorityUrgent)
+			})
+	case ViewUnassigned:
+		return q.WhereNotIn("status", nonterminal).WhereNull("assigned_to")
+	default:
+		return q
+	}
 }
 
 func applyFilters(q *model.Builder[models.WorkOrder], f Filters) *model.Builder[models.WorkOrder] {

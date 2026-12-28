@@ -371,10 +371,10 @@ export default function WorkOrderForm({ assets, locations, options, canChooseTyp
                                 <label
                                     key={priority}
                                     className={cx(
-                                        'flex min-h-11 cursor-pointer items-start gap-3 rounded-md border bg-white p-3 transition-colors hover:bg-gray-50',
-                                        'has-checked:border-brand-700 has-checked:bg-brand-50 has-checked:ring-1 has-checked:ring-brand-700',
-                                        'has-focus-visible:ring-2 has-focus-visible:ring-brand-600 has-focus-visible:ring-offset-2',
-                                        fieldErrors.priority ? 'border-red-600' : 'border-gray-300',
+                                        'flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border bg-surface p-3 text-ink transition-colors hover:bg-subtle',
+                                        'has-checked:border-brand-700 has-checked:bg-selected has-checked:ring-1 has-checked:ring-brand-700',
+                                        'has-focus-visible:ring-2 has-focus-visible:ring-focus has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-surface',
+                                        fieldErrors.priority ? 'border-status-danger' : 'border-border',
                                     )}
                                 >
                                     <input
@@ -387,10 +387,10 @@ export default function WorkOrderForm({ assets, locations, options, canChooseTyp
                                         className="mt-0.5 size-4 shrink-0 accent-brand-700 focus-visible:outline-none"
                                     />
                                     <span className="min-w-0">
-                                        <span className="block text-sm font-medium text-gray-900">
+                                        <span className="block text-sm font-medium text-ink">
                                             {label(priorityLabels, priority)}
                                         </span>
-                                        <span id={descriptionId} className="mt-0.5 block text-sm text-gray-600">
+                                        <span id={descriptionId} className="mt-0.5 block text-sm text-muted">
                                             {priorityHints[priority]}
                                         </span>
                                     </span>
