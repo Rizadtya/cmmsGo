@@ -39,6 +39,12 @@ func Options() laravel.Options {
 			Health:   "/up",
 		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+			// Vercel terminates TLS before forwarding requests to this server.
+			// Trust only the forwarded client address and original scheme; the
+			// regular Host header remains authoritative for generated URLs.
+			m.TrustedProxies = []string{"*"}
+			m.TrustedHeaders = []string{"X-Forwarded-For", "X-Forwarded-Proto"}
+
 			m.Web.Append(auth.Session[models.User]{})
 			m.Web.Append(telemetry.UserSpan{})
 

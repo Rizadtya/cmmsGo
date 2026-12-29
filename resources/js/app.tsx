@@ -4,7 +4,7 @@ import { echo } from '@inertiajs/react/echo';
 import { configureEcho } from '@laravel/echo-react';
 import AppLayout from '@/layouts/AppLayout';
 import GuestLayout from '@/layouts/GuestLayout';
-import { realtimeEnabled } from '@/lib/realtime';
+import { realtimeEnabled, reverbConfig } from '@/lib/realtime';
 import { initializeTableDensity } from '@/lib/tableDensity';
 import { initializeTheme } from '@/lib/theme';
 import type { SharedProps } from '@/types';
@@ -13,7 +13,16 @@ initializeTheme();
 initializeTableDensity();
 
 if (realtimeEnabled) {
-    configureEcho({ broadcaster: 'reverb', namespace: false });
+    configureEcho({
+        broadcaster: 'reverb',
+        namespace: false,
+        key: reverbConfig.key,
+        wsHost: reverbConfig.host,
+        wsPort: reverbConfig.port,
+        wssPort: reverbConfig.port,
+        forceTLS: reverbConfig.secure,
+        enabledTransports: reverbConfig.secure ? ['wss'] : ['ws'],
+    });
 }
 
 // VITE_APP_NAME is not defined in .env.example or vite-env.d.ts, so the tab title uses a fixed product name.
