@@ -100,6 +100,7 @@ export default function Show({ asset, location_path, work_orders, activity }: Pr
     const { can } = usePage().props.auth;
     const [confirming, setConfirming] = useState(false);
     const [processing, setProcessing] = useState(false);
+    const [photoMissing, setPhotoMissing] = useState(false);
 
     function confirmDelete() {
         router.delete(`/assets/${asset.id}`, {
@@ -215,18 +216,27 @@ export default function Show({ asset, location_path, work_orders, activity }: Pr
                 </div>
 
                 <Card title="Foto" className="self-start">
-                    {asset.has_photo ? (
+                    {asset.has_photo && !photoMissing ? (
                         <img
                             src={`/assets/${asset.id}/photo`}
                             alt={`Foto aset ${asset.name}`}
                             loading="lazy"
+                            onError={() => setPhotoMissing(true)}
                             className="aspect-4/3 w-full rounded-md border border-gray-200 bg-gray-50 object-contain"
                         />
                     ) : (
                         <EmptyState
                             icon="camera"
-                            title="Belum ada foto."
-                            description={can.manage_assets ? 'Tambahkan foto lewat tombol Ubah.' : undefined}
+                            title={photoMissing ? 'Foto tidak tersedia.' : 'Belum ada foto.'}
+                            description={
+                                photoMissing
+                                    ? can.manage_assets
+                                        ? 'Unggah foto baru lewat tombol Ubah.'
+                                        : 'Berkas foto tidak ditemukan.'
+                                    : can.manage_assets
+                                      ? 'Tambahkan foto lewat tombol Ubah.'
+                                      : undefined
+                            }
                             className="py-6"
                         />
                     )}

@@ -156,6 +156,27 @@ func DeleteUser(ctx context.Context, target *models.User) error {
 		if hasActivity {
 			return ErrHasActivity
 		}
+
+		requestedWorkOrders, err := model.Query[models.WorkOrder]().WhereEq("requester_id", current.ID).Exists(ctx)
+		if err != nil {
+			return err
+		}
+		assignedWorkOrders, err := model.Query[models.WorkOrder]().WhereEq("assigned_to", current.ID).Exists(ctx)
+		if err != nil {
+			return err
+		}
+		uploadedAttachments, err := model.Query[models.WorkOrderAttachment]().WhereEq("uploaded_by", current.ID).Exists(ctx)
+		if err != nil {
+			return err
+		}
+		usedSpareParts, err := model.Query[models.WorkOrderSparePart]().WhereEq("used_by", current.ID).Exists(ctx)
+		if err != nil {
+			return err
+		}
+		if requestedWorkOrders || assignedWorkOrders || uploadedAttachments || usedSpareParts {
+			return ErrHasActivity
+		}
+
 		createdSchedules, err := model.Query[models.MaintenanceSchedule]().WhereEq("created_by", current.ID).Exists(ctx)
 		if err != nil {
 			return err

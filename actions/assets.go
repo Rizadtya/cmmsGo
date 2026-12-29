@@ -114,6 +114,40 @@ func UpdateAsset(ctx context.Context, target *models.Asset, in AssetInput) (*str
 	return oldPhoto, nil
 }
 
+// RemoveAssetPhoto clears only the photo on the locked current row, preserving
+// status or other fields that another work order may have changed concurrently.
+func RemoveAssetPhoto(ctx context.Context, target *models.Asset) (*string, error) {
+	var oldPhoto *string
+
+	err := db.Transaction(ctx, func(ctx context.Context) error {
+		current, err := model.Query[models.Asset]().WhereEq("id", target.ID).LockForUpdate().First(ctx)
+		if err != nil {
+			return err
+		}
+		if current.PhotoPath == nil || *current.PhotoPath == "" {
+			*target = current
+			return nil
+		}
+
+		old := *current.PhotoPath
+		oldPhoto = &old
+		before := current.Audit()
+		next := current
+		next.PhotoPath = nil
+		if err := model.Save(ctx, &next); err != nil {
+			return err
+		}
+		*target = next
+
+		return RecordActivity(ctx, ActionUpdated, EntityAsset, next.ID, models.Diff(before, next.Audit()))
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return oldPhoto, nil
+}
+
 // DeleteAsset removes the asset and returns its photo path, if any, so the
 // handler can delete the file after the transaction commits.
 func DeleteAsset(ctx context.Context, target *models.Asset) (*string, error) {

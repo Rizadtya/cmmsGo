@@ -1,3 +1,9 @@
 {
-    "framework": "container"
+    "framework": "container",
+    "crons": [
+        {
+            "path": "/api/cron/pm-generate",
+            "schedule": "7 17 * * *"
+        }
+    ]
 }

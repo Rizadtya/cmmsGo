@@ -14,13 +14,13 @@ import Textarea from '@/components/ui/Textarea';
 import { formatFileSize } from '@/lib/format';
 import { flattenLocationTree } from '@/lib/locations';
 import { label, priorityLabels, workOrderTypeLabels } from '@/lib/labels';
+import { photoRequestTooLargeMessage, photoUploadError } from '@/lib/uploads';
 import type { AssetOption, Location, Priority, WorkOrderOptions, WorkOrderType } from '@/types';
 
 const acceptedPhotoTypes = 'image/jpeg,image/png,image/webp';
 const maxPhotos = 5;
 const maxDescription = 5000;
 const maxSuggestions = 8;
-const tooLargeMessage = 'Ukuran unggahan terlalu besar.';
 
 // 44 px touch target on phones (Requirement 21.1), the regular 40 px from `sm` up.
 const touch = 'min-h-11 sm:min-h-10';
@@ -120,13 +120,18 @@ export default function WorkOrderForm({ assets, locations, options, canChooseTyp
 
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        const sizeError = photoUploadError(data.photos);
+        if (sizeError) {
+            setUploadError(sizeError);
+            return;
+        }
         post('/work-orders', {
             forceFormData: true,
             onBefore: () => setUploadError(null),
-            // A body over the server limit comes back as a plain 413, not a validation error.
+            // A body over the platform limit comes back as a plain 413, not a validation error.
             onHttpException: (response) => {
                 if (response.status === 413) {
-                    setUploadError(tooLargeMessage);
+                    setUploadError(photoRequestTooLargeMessage);
                     return false;
                 }
             },
@@ -183,14 +188,18 @@ export default function WorkOrderForm({ assets, locations, options, canChooseTyp
             return;
         }
         const room = maxPhotos - data.photos.length;
+        const next = [...data.photos, ...chosen.slice(0, room)];
+        const sizeError = photoUploadError(next);
         setPhotoNotice(chosen.length > room ? `Maksimal ${maxPhotos} foto. Foto selebihnya diabaikan.` : null);
-        if (room > 0) {
-            setData('photos', [...data.photos, ...chosen.slice(0, room)]);
+        setUploadError(sizeError);
+        if (room > 0 && !sizeError) {
+            setData('photos', next);
         }
     }
 
     function removePhoto(index: number) {
         setPhotoNotice(null);
+        setUploadError(null);
         setData(
             'photos',
             data.photos.filter((_, position) => position !== index),
@@ -471,7 +480,6 @@ export default function WorkOrderForm({ assets, locations, options, canChooseTyp
                                 id="photos"
                                 type="file"
                                 accept={acceptedPhotoTypes}
-                                capture="environment"
                                 multiple
                                 disabled={photosFull}
                                 onChange={addPhotos}
@@ -481,7 +489,7 @@ export default function WorkOrderForm({ assets, locations, options, canChooseTyp
                             />
                         </label>
                         <p id="photos-hint" className="text-sm text-gray-600">
-                            JPG, PNG, atau WebP, maksimal {maxPhotos} foto, masing-masing 2 MB.{' '}
+                            JPG, PNG, atau WebP, maksimal {maxPhotos} foto, masing-masing 2 MB dan total 4 MB.{' '}
                             <span className="font-medium text-gray-900 tabular-nums">
                                 {data.photos.length}/{maxPhotos} dipilih
                             </span>

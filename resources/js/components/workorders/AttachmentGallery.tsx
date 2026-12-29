@@ -8,6 +8,7 @@ import { buttonClass, cx } from '@/components/ui/classes';
 import Icon from '@/components/ui/Icon';
 import { formatDateTime, formatFileSize } from '@/lib/format';
 import { attachmentKindLabels } from '@/lib/labels';
+import { photoUploadError } from '@/lib/uploads';
 import type { AttachmentKind, AttachmentRow, WorkOrderDetail } from '@/types';
 import { Notice, useWorkflowRequest } from './useWorkflowRequest';
 
@@ -76,6 +77,7 @@ interface KindSectionProps {
 
 function KindSection({ workOrder, kind, attachments, canUpload, onDelete }: KindSectionProps) {
     const id = useId();
+    const [missing, setMissing] = useState<Set<number>>(() => new Set());
     const heading = attachmentKindLabels[kind];
 
     return (
@@ -96,24 +98,32 @@ function KindSection({ workOrder, kind, attachments, canUpload, onDelete }: Kind
                             key={attachment.id}
                             className="flex min-w-0 flex-col overflow-hidden rounded-md border border-gray-200 bg-white"
                         >
-                            <a
-                                href={attachment.url}
-                                target="_blank"
-                                rel="noreferrer"
-                                // An outline, inset, because the card clips an outer ring and the image covers an inset one.
-                                className={cx(
-                                    'block bg-gray-100 transition-opacity duration-150 hover:opacity-80 motion-reduce:transition-none',
-                                    'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600',
-                                )}
-                            >
-                                <img
-                                    src={attachment.url}
-                                    alt={attachment.original_name}
-                                    loading="lazy"
-                                    className="aspect-[4/3] w-full object-cover"
-                                />
-                                <span className="sr-only"> (buka di tab baru)</span>
-                            </a>
+                            {missing.has(attachment.id) ? (
+                                <div className="flex aspect-[4/3] items-center justify-center gap-2 bg-gray-100 px-3 text-center text-xs text-gray-600">
+                                    <Icon name="camera" size="sm" />
+                                    Foto tidak tersedia
+                                </div>
+                            ) : (
+                                <a
+                                    href={attachment.url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    // An outline, inset, because the card clips an outer ring and the image covers an inset one.
+                                    className={cx(
+                                        'block bg-gray-100 transition-opacity duration-150 hover:opacity-80 motion-reduce:transition-none',
+                                        'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600',
+                                    )}
+                                >
+                                    <img
+                                        src={attachment.url}
+                                        alt={attachment.original_name}
+                                        loading="lazy"
+                                        onError={() => setMissing((current) => new Set(current).add(attachment.id))}
+                                        className="aspect-[4/3] w-full object-cover"
+                                    />
+                                    <span className="sr-only"> (buka di tab baru)</span>
+                                </a>
+                            )}
                             <div className="flex min-w-0 flex-1 flex-col gap-0.5 p-2">
                                 <p
                                     className="truncate text-xs font-medium text-gray-900"
@@ -177,8 +187,12 @@ function UploadControl({
 
     function choose(event: ChangeEvent<HTMLInputElement>) {
         const chosen = Array.from(event.target.files ?? []);
-        setFiles(chosen);
-        setLocalError(chosen.length > remaining ? maxPhotosMessage : null);
+        const sizeError = photoUploadError(chosen);
+        setFiles(sizeError ? [] : chosen);
+        setLocalError(chosen.length > remaining ? maxPhotosMessage : sizeError);
+        if (sizeError && input.current) {
+            input.current.value = '';
+        }
     }
 
     function reset() {
@@ -239,8 +253,8 @@ function UploadControl({
                     {remaining === 0
                         ? maxPhotosMessage
                         : existing === 0
-                          ? `Belum ada foto. JPG, PNG, atau WebP, maksimal ${maxPerKind} foto, 2 MB per foto.`
-                          : `JPG, PNG, atau WebP, maksimal 2 MB per foto. Sisa kuota: ${remaining} foto.`}
+                          ? `Belum ada foto. JPG, PNG, atau WebP, maksimal ${maxPerKind} foto, 2 MB per foto dan total 4 MB.`
+                          : `JPG, PNG, atau WebP, maksimal 2 MB per foto dan total 4 MB. Sisa kuota: ${remaining} foto.`}
                 </p>
             </div>
             {previews.length > 0 && (

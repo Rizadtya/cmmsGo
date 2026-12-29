@@ -166,9 +166,10 @@ type ScheduleDetail struct {
 }
 
 type ShowPage struct {
-	Schedule   ScheduleDetail            `json:"schedule"`
-	WorkOrders []workorders.WorkOrderRow `json:"work_orders"`
-	Timeline   *inertia.Prop             `json:"timeline"`
+	Schedule            ScheduleDetail            `json:"schedule"`
+	WorkOrders          []workorders.WorkOrderRow `json:"work_orders"`
+	VisibleWorkOrderIDs []int64                   `json:"visible_work_order_ids"`
+	Timeline            *inertia.Prop             `json:"timeline"`
 }
 
 func (ShowPage) Component() string { return "PreventiveMaintenance/Show" }
@@ -338,9 +339,18 @@ func Show(r *web.Request) *web.Response {
 		rows = append(rows, workorders.ToRow(wo, today))
 	}
 
+	visibleWorkOrderIDs, err := workorders.VisibleTo(user, model.Query[models.WorkOrder]()).
+		WhereEq("maintenance_schedule_id", full.ID).
+		OrderBy("id").
+		Pluck[int64](r, "id")
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.RenderPage(ShowPage{
-		Schedule:   detail,
-		WorkOrders: rows,
+		Schedule:            detail,
+		WorkOrders:          rows,
+		VisibleWorkOrderIDs: visibleWorkOrderIDs,
 		Timeline: inertia.Defer(func(ctx context.Context) ([]assets.ActivityRow, error) {
 			return timeline(ctx, full.ID)
 		}),

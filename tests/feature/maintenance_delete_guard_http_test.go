@@ -66,6 +66,29 @@ func TestMaintenanceDeleteGuardHTTPUserReferencedBySchedulesShowsActivityToast(t
 	}
 }
 
+func TestUserDeleteGuardHTTPWorkOrderReferencesShowActivityToast(t *testing.T) {
+	cases := map[string]func(*factory.Faker, *models.WorkOrder, models.User){
+		"requester": func(_ *factory.Faker, wo *models.WorkOrder, user models.User) { wo.RequesterID = user.ID },
+		"assignee": func(_ *factory.Faker, wo *models.WorkOrder, user models.User) {
+			wo.AssignedTo = &user.ID
+			wo.Status = models.StatusAssigned
+		},
+	}
+	for name, reference := range cases {
+		t.Run(name, func(t *testing.T) {
+			client, _ := locAdminClient(t)
+			target := client.Create(factories.User.State(factories.AsTechnician))
+			client.Create(factories.WorkOrder.State(func(fake *factory.Faker, wo *models.WorkOrder) {
+				reference(fake, wo, target)
+			}))
+
+			client.Delete(fmt.Sprintf("/users/%d", target.ID)).AssertRedirect("/users").
+				AssertFlash("toast", usersToast("error", usersHasHistory))
+			client.AssertDatabaseHas("users", db.Values{"id": target.ID})
+		})
+	}
+}
+
 func TestMaintenanceDeleteGuardHTTPWorkOrderToastComesBeforeSchedule(t *testing.T) {
 	client, _ := locAdminClient(t)
 	asset := client.Create(factories.Asset)

@@ -555,6 +555,7 @@ export interface SchedulesIndexProps {
 export interface ScheduleShowProps {
     schedule: ScheduleDetail;
     work_orders: WorkOrderRow[];
+    visible_work_order_ids: number[];
     /** Deferred: undefined until loaded. */
     timeline?: ActivityRow[];
 }

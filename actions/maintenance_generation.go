@@ -164,6 +164,22 @@ func generateOne(ctx context.Context, id int64, today date.Date) (generationOutc
 			return model.Save(ctx, &next)
 		}
 
+		// Activation or a recurrence edit can move next_due_at back to an
+		// occurrence that already generated a work order. Treat the unique
+		// occurrence row as authoritative and advance without duplicating it.
+		consumed, err := model.Query[models.WorkOrder]().
+			WhereEq("maintenance_schedule_id", s.ID).
+			WhereEq("scheduled_for", plan.ScheduledFor).
+			Exists(ctx)
+		if err != nil {
+			return err
+		}
+		if consumed {
+			next := s
+			next.NextDueAt = plan.Next
+			return model.Save(ctx, &next)
+		}
+
 		if err := createScheduledWorkOrder(ctx, s, technician, plan); err != nil {
 			return err
 		}

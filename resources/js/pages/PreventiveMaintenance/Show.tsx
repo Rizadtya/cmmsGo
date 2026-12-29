@@ -26,9 +26,10 @@ type Confirm = 'toggle' | 'delete' | null;
 
 const linkClass = cx('rounded-sm font-medium text-gray-900 hover:underline', focusRing);
 
-export default function ScheduleShow({ schedule, work_orders, timeline }: ScheduleShowProps) {
+export default function ScheduleShow({ schedule, work_orders, visible_work_order_ids, timeline }: ScheduleShowProps) {
     const [confirm, setConfirm] = useState<Confirm>(null);
     const [processing, setProcessing] = useState(false);
+    const visibleWorkOrderIDs = new Set(visible_work_order_ids);
 
     const options = {
         preserveScroll: true,
@@ -183,7 +184,7 @@ export default function ScheduleShow({ schedule, work_orders, timeline }: Schedu
                             data="timeline"
                             fallback={<SkeletonText lines={4} label="Memuat riwayat aktivitas…" />}
                         >
-                            <TimelineList entries={timeline ?? []} />
+                            <TimelineList entries={timeline ?? []} visibleWorkOrderIDs={visibleWorkOrderIDs} />
                         </Deferred>
                     </Card>
                 </div>
@@ -290,16 +291,30 @@ function formatValue(field: string, value: unknown): string {
     }
 }
 
-function ChangeLine({ field, change, action }: { field: string; change: FieldChange; action: string }) {
+function ChangeLine({
+    field,
+    change,
+    action,
+    canLinkWorkOrder,
+}: {
+    field: string;
+    change: FieldChange;
+    action: string;
+    canLinkWorkOrder: (id: number) => boolean;
+}) {
     const name = label(scheduleFieldLabels, field);
     if (field === 'work_order_id' && change.new !== null && change.new !== undefined) {
-        const id = String(change.new as string | number);
+        const id = Number(change.new);
         return (
             <li className="text-gray-700">
                 <span className="text-gray-600">{name}:</span>{' '}
-                <Link href={`/work-orders/${id}`} className={linkClass}>
-                    Lihat work order
-                </Link>
+                {Number.isInteger(id) && canLinkWorkOrder(id) ? (
+                    <Link href={`/work-orders/${id}`} className={linkClass}>
+                        Lihat work order
+                    </Link>
+                ) : (
+                    'Dibuat'
+                )}
             </li>
         );
     }
@@ -322,7 +337,7 @@ function ChangeLine({ field, change, action }: { field: string; change: FieldCha
     );
 }
 
-function TimelineList({ entries }: { entries: ActivityRow[] }) {
+function TimelineList({ entries, visibleWorkOrderIDs }: { entries: ActivityRow[]; visibleWorkOrderIDs: Set<number> }) {
     if (entries.length === 0) {
         return (
             <EmptyState
@@ -351,7 +366,13 @@ function TimelineList({ entries }: { entries: ActivityRow[] }) {
                     {entry.changes && Object.keys(entry.changes).length > 0 && (
                         <ul className="mt-2 flex flex-col gap-1 rounded-md bg-gray-50 p-3">
                             {Object.entries(entry.changes).map(([field, change]) => (
-                                <ChangeLine key={field} field={field} change={change} action={entry.action} />
+                                <ChangeLine
+                                    key={field}
+                                    field={field}
+                                    change={change}
+                                    action={entry.action}
+                                    canLinkWorkOrder={(id) => visibleWorkOrderIDs.has(id)}
+                                />
                             ))}
                         </ul>
                     )}

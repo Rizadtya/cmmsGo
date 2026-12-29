@@ -1,3 +1,4 @@
+import type { HttpExceptionResponse } from '@inertiajs/core';
 import { router } from '@inertiajs/react';
 import { useCallback, useState } from 'react';
 import Alert from '@/components/ui/Alert';
@@ -27,7 +28,7 @@ export function useWorkflowRequest() {
     const send = useCallback(
         (method: Method, url: string, data: Record<string, unknown>, options: SendOptions = {}) => {
             let statusChanged = false;
-            router[method](url, data as never, {
+            const visit = {
                 forceFormData: options.forceFormData,
                 preserveScroll: true,
                 preserveState: true,
@@ -37,7 +38,7 @@ export function useWorkflowRequest() {
                     setNotice(null);
                 },
                 onSuccess: () => options.onSuccess?.(),
-                onError: (bag) => {
+                onError: (bag: Record<string, string>) => {
                     setErrors(bag);
                     options.onFailure?.(bag);
                     if (bag.status !== undefined) {
@@ -46,7 +47,7 @@ export function useWorkflowRequest() {
                         setNotice(/sudah berubah/i.test(bag.status) ? staleStatusMessage : bag.status);
                     }
                 },
-                onHttpException: (response) => {
+                onHttpException: (response: HttpExceptionResponse) => {
                     if (response.status === 413) {
                         setNotice(uploadTooLargeMessage);
                         options.onFailure?.({ status: uploadTooLargeMessage });
@@ -59,7 +60,15 @@ export function useWorkflowRequest() {
                         router.reload({ only: ['work_order', 'timeline'] });
                     }
                 },
-            });
+            };
+
+            // Inertia's delete signature is (url, options); passing data as
+            // the second argument silently discards every callback.
+            if (method === 'delete') {
+                router.delete(url, visit);
+                return;
+            }
+            router[method](url, data as never, visit);
         },
         [],
     );

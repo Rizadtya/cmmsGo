@@ -1,3 +1,4 @@
+import type { HttpExceptionResponse } from '@inertiajs/core';
 import { router, useForm } from '@inertiajs/react';
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import ConfirmDialog from '@/components/ConfirmDialog';
@@ -14,6 +15,7 @@ import Textarea from '@/components/ui/Textarea';
 import { formatFileSize } from '@/lib/format';
 import { assetCategoryLabels, assetStatusLabels, criticalityLabels, label } from '@/lib/labels';
 import { flattenLocationTree } from '@/lib/locations';
+import { photoRequestTooLargeMessage, photoUploadError } from '@/lib/uploads';
 import type { Asset, AssetCategory, AssetStatus, Criticality, Location, Options } from '@/types';
 
 const acceptedPhotoTypes = 'image/jpeg,image/png,image/webp';
@@ -70,6 +72,8 @@ export default function AssetForm({ asset, hasPhoto, locations, options }: Props
     const nodes = useMemo(() => flattenLocationTree(locations), [locations]);
     const fileInput = useRef<HTMLInputElement>(null);
     const [preview, setPreview] = useState<string | null>(null);
+    const [photoError, setPhotoError] = useState<string | null>(null);
+    const [storedPhotoMissing, setStoredPhotoMissing] = useState(false);
     const [confirmingPhoto, setConfirmingPhoto] = useState(false);
     const [removingPhoto, setRemovingPhoto] = useState(false);
 
@@ -98,16 +102,29 @@ export default function AssetForm({ asset, hasPhoto, locations, options }: Props
 
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        if (photoError) {
+            return;
+        }
+        const request = {
+            forceFormData: true,
+            onHttpException: (response: HttpExceptionResponse) => {
+                if (response.status === 413) {
+                    setPhotoError(photoRequestTooLargeMessage);
+                    return false;
+                }
+            },
+        };
         // Inertia sends a real PUT with a multipart body; the server reads it without `_method` spoofing.
         if (editing) {
-            put(`/assets/${asset.id}`, { forceFormData: true });
+            put(`/assets/${asset.id}`, request);
         } else {
-            post('/assets', { forceFormData: true });
+            post('/assets', request);
         }
     }
 
     function clearChosenPhoto() {
         setData('photo', null);
+        setPhotoError(null);
         if (fileInput.current) {
             fileInput.current.value = '';
         }
@@ -326,11 +343,20 @@ export default function AssetForm({ asset, hasPhoto, locations, options }: Props
                 <div className="flex flex-col gap-4">
                     {editing && hasPhoto && (
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-                            <img
-                                src={`/assets/${asset.id}/photo`}
-                                alt={`Foto aset ${asset.name} saat ini`}
-                                className={photoPreviewClass}
-                            />
+                            {storedPhotoMissing ? (
+                                <div
+                                    className={`${photoPreviewClass} flex items-center justify-center px-4 text-center text-sm text-gray-600`}
+                                >
+                                    Foto tersimpan tidak tersedia. Unggah foto baru untuk menggantinya.
+                                </div>
+                            ) : (
+                                <img
+                                    src={`/assets/${asset.id}/photo`}
+                                    alt={`Foto aset ${asset.name} saat ini`}
+                                    onError={() => setStoredPhotoMissing(true)}
+                                    className={photoPreviewClass}
+                                />
+                            )}
                             <div className="flex flex-col gap-2 text-sm text-gray-600">
                                 <p>Foto saat ini. Pilih berkas baru untuk menggantinya.</p>
                                 <Button
@@ -349,7 +375,7 @@ export default function AssetForm({ asset, hasPhoto, locations, options }: Props
                     <FormField
                         id="photo"
                         label={editing && hasPhoto ? 'Ganti foto' : 'Unggah foto'}
-                        error={errors.photo}
+                        error={photoError ?? errors.photo}
                         hint={hints.photo}
                     >
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
@@ -359,9 +385,17 @@ export default function AssetForm({ asset, hasPhoto, locations, options }: Props
                                 name="photo"
                                 type="file"
                                 accept={acceptedPhotoTypes}
-                                onChange={(event) => setData('photo', event.target.files?.[0] ?? null)}
-                                aria-invalid={invalid('photo')}
-                                aria-describedby={describedBy('photo')}
+                                onChange={(event) => {
+                                    const photo = event.target.files?.[0] ?? null;
+                                    const sizeError = photo ? photoUploadError([photo]) : null;
+                                    setPhotoError(sizeError);
+                                    setData('photo', sizeError ? null : photo);
+                                    if (sizeError) {
+                                        event.target.value = '';
+                                    }
+                                }}
+                                aria-invalid={photoError || errors.photo ? true : undefined}
+                                aria-describedby={photoError || errors.photo ? errorId('photo') : hintId('photo')}
                                 className="peer sr-only"
                             />
                             <label htmlFor="photo" className={cx(fileButtonClass, 'self-start')}>

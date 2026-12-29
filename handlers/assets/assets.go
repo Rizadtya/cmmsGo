@@ -37,12 +37,9 @@ var (
 	}
 )
 
-// PhotoDisk is the private disk that holds asset photos. Photos are only
-// served through assetphotos.Show after a policy check.
-const (
-	PhotoDisk = "local"
-	photoDir  = "assets"
-)
+// photoDir is the private default-disk directory that holds asset photos.
+// Production selects the S3-compatible disk through FILESYSTEM_DISK.
+const photoDir = "assets"
 
 // Input is the create and update form. toAction leaves AssetInput.PhotoPath
 // nil, so the stored photo stays unless the handler sets a new path.
@@ -490,7 +487,7 @@ func storePhoto(r *web.Request, upload *web.Upload) (*string, error) {
 	if upload == nil {
 		return nil, nil
 	}
-	path, err := upload.Store(r, storage.Use(PhotoDisk), photoDir)
+	path, err := upload.Store(r, storage.From(r), photoDir)
 	if err != nil {
 		return nil, err
 	}
@@ -506,7 +503,7 @@ func cleanupPhoto(r *web.Request, path *string) {
 	if path == nil || *path == "" {
 		return
 	}
-	_ = storage.Use(PhotoDisk).Delete(r, *path)
+	_ = storage.From(r).Delete(r, *path)
 }
 
 func recentActivity(ctx context.Context, assetID int64) ([]ActivityRow, error) {

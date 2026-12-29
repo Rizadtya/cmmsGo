@@ -30,12 +30,9 @@ import (
 
 const perPage = 15
 
-// AttachmentDisk is the private disk that holds work order photos. Photos are
-// only served after a policy check.
-const (
-	AttachmentDisk = "local"
-	attachmentDir  = "work-orders"
-)
+// attachmentDir is the private default-disk directory that holds work order
+// photos. Production selects the S3-compatible disk through FILESYSTEM_DISK.
+const attachmentDir = "work-orders"
 
 // WIB is exported for the dashboard and reports, which use the same zone.
 // Deadlines, overdue flags and date filters follow WIB, like ticket periods.
@@ -634,7 +631,7 @@ func resolveInput(r *web.Request, f *Input) (actions.WorkOrderInput, *web.Respon
 // StorePhotos saves each upload under dir with a random server-generated name. If one
 // fails, the files already written by this request are deleted.
 func StorePhotos(r *web.Request, uploads []*web.Upload, dir string) ([]actions.StoredFile, error) {
-	disk := storage.Use(AttachmentDisk)
+	disk := storage.From(r)
 	stored := make([]actions.StoredFile, 0, len(uploads))
 	for _, u := range uploads {
 		if u == nil {
@@ -655,7 +652,7 @@ func StorePhotos(r *web.Request, uploads []*web.Upload, dir string) ([]actions.S
 // CleanupPhotos deletes files that never became committed attachments. A
 // failed delete leaves an orphan file and must not change the response.
 func CleanupPhotos(r *web.Request, files []actions.StoredFile) {
-	disk := storage.Use(AttachmentDisk)
+	disk := storage.From(r)
 	for _, f := range files {
 		_ = disk.Delete(r, f.Path)
 	}

@@ -87,7 +87,7 @@ func Show(r *web.Request) *web.Response {
 	}
 
 	// DiskFile already answers 404 for a missing file, but only this check can log it.
-	disk := storage.Use(workorders.AttachmentDisk)
+	disk := storage.From(r)
 	exists, err := disk.Exists(r, att.Path)
 	if err != nil {
 		return web.Fail(err)
@@ -117,7 +117,7 @@ func Destroy(r *web.Request) *web.Response {
 	}
 
 	// A failed delete leaves an orphan file; the row is already gone.
-	if err := storage.Use(workorders.AttachmentDisk).Delete(r, att.Path); err != nil {
+	if err := storage.From(r).Delete(r, att.Path); err != nil {
 		slog.WarnContext(r, "work order attachment file was not deleted", "attachment.id", att.ID)
 	}
 

@@ -28,7 +28,7 @@ func Show(r *web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)
 	}
 
-	return web.DiskFile(storage.Use(assets.PhotoDisk), *asset.PhotoPath)
+	return web.DiskFile(storage.From(r), *asset.PhotoPath)
 }
 
 // Destroy clears photo_path in a logged update, then deletes the file.
@@ -44,14 +44,7 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)
 	}
 
-	empty := ""
-	old, err := actions.UpdateAsset(r, &asset, actions.AssetInput{
-		AssetCode: asset.AssetCode, Name: asset.Name, Category: asset.Category,
-		LocationID: asset.LocationID, Status: asset.Status, Criticality: asset.Criticality,
-		Brand: asset.Brand, Model: asset.Model, SerialNumber: asset.SerialNumber,
-		PurchaseDate: asset.PurchaseDate, WarrantyUntil: asset.WarrantyUntil, Notes: asset.Notes,
-		PhotoPath: &empty,
-	})
+	old, err := actions.RemoveAssetPhoto(r, &asset)
 	if err != nil {
 		return web.Fail(err)
 	}

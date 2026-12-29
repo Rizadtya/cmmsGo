@@ -28,7 +28,12 @@ COPY --from=backend /out/app ./app
 COPY --from=frontend /app/public ./public
 RUN mkdir -p storage/app/private storage/framework storage/logs
 
-ENV PORT=80
+ENV PORT=80 \
+    SERVER_HOST=0.0.0.0 \
+    DB_MAX_CONNECTIONS=3 \
+    CACHE_STORE=database \
+    QUEUE_CONNECTION=sync \
+    BROADCAST_CONNECTION=discard
 EXPOSE 80
 
 CMD ["./app"]

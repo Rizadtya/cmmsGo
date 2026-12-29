@@ -436,6 +436,47 @@ func TestMaintenanceGenerationSecondRunDoesNothing(t *testing.T) {
 	w.assertBroadcasts(2, 0)
 }
 
+func TestMaintenanceGenerationAdvancesOccurrenceConsumedBeforeReactivation(t *testing.T) {
+	w := newGenWorld(t)
+	s := w.schedule(w.today)
+
+	if got := w.run(); got.Generated != 1 {
+		t.Fatalf("first run = %+v", got)
+	}
+	generated := w.reload(s.ID)
+	if generated.LastGeneratedAt == nil {
+		t.Fatal("first run did not set last_generated_at")
+	}
+	lastGenerated := *generated.LastGeneratedAt
+
+	admin := w.client.Create(factories.User.State(factories.AsAdmin))
+	actorCtx := w.client.ActingAs(&admin).Context()
+	if err := actions.SetScheduleActive(actorCtx, &generated, false); err != nil {
+		t.Fatal(err)
+	}
+	if err := actions.SetScheduleActive(actorCtx, &generated, true); err != nil {
+		t.Fatal(err)
+	}
+	if generated.NextDueAt != w.today {
+		t.Fatalf("reactivated next_due_at = %s, want consumed occurrence %s", generated.NextDueAt, w.today)
+	}
+
+	if got := w.run(); got != (actions.GenerationResult{}) {
+		t.Fatalf("recovery run = %+v, want no duplicate", got)
+	}
+	after := w.reload(s.ID)
+	if after.NextDueAt != w.today.AddDays(7) {
+		t.Errorf("next_due_at = %s, want %s", after.NextDueAt, w.today.AddDays(7))
+	}
+	if after.LastGeneratedAt == nil || !after.LastGeneratedAt.Equal(lastGenerated) {
+		t.Errorf("last_generated_at changed while advancing consumed occurrence: %v -> %v", lastGenerated, after.LastGeneratedAt)
+	}
+	if len(w.workOrders(s.ID)) != 1 || w.counterTotal() != 1 {
+		t.Fatalf("work orders = %d, counter = %d; want 1, 1", len(w.workOrders(s.ID)), w.counterTotal())
+	}
+	w.assertBroadcasts(0, 1)
+}
+
 // Feature: cmms-sprint3-pm-reports, Property 2: Generator idempoten
 // **Validates: Requirements 4.1, 4.2, 4.3, 4.4**
 //
