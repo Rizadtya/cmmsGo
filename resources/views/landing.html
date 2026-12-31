@@ -1,0 +1,415 @@
+{{/*
+    Public landing page for guests. It is rendered on the server so it stays
+    readable without JavaScript; resources/js/landing.ts only adds effects.
+    List only features that exist in the application.
+*/}}
+<!DOCTYPE html>
+<html lang="id" class="landing">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#F4F7F6">
+        <meta name="description" content="CMMS mencatat laporan kerusakan, penugasan teknisi, jadwal perawatan, dan pemakaian suku cadang dalam satu aplikasi.">
+        <title>CMMS · Perawatan aset tercatat dan terpantau</title>
+        <link rel="icon" href="/favicon.ico">
+        <style>
+            html { background: #F4F7F6; }
+            html.dark { background: #0B151A; }
+        </style>
+        <script>
+            // Same theme preference as the application (resources/views/app.html).
+            (function () {
+                var preference = 'system';
+                try {
+                    var stored = window.localStorage.getItem('cmms-theme');
+                    if (stored === 'light' || stored === 'dark' || stored === 'system') {
+                        preference = stored;
+                    }
+                } catch (_) {}
+
+                var dark = preference === 'dark' ||
+                    (preference === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                var root = document.documentElement;
+                root.classList.toggle('dark', dark);
+                root.classList.toggle('light', !dark);
+                root.style.colorScheme = dark ? 'dark' : 'light';
+                document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#0B151A' : '#F4F7F6');
+            })();
+        </script>
+        {{vite "resources/css/app.css" "resources/js/landing.ts"}}
+    </head>
+    <body class="antialiased">
+        <svg xmlns="http://www.w3.org/2000/svg" class="hidden" aria-hidden="true">
+            <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.5 4.5a4.5 4.5 0 0 0-4.2 6.1L4 17v3h3l6.4-6.3a4.5 4.5 0 0 0 6.1-4.2l-2.8 2-2.6-.6-.6-2.6z"/></symbol>
+            <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+            <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+            <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></symbol>
+            <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13l2.5-8h11l2.5 8v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 13h4.5l1.5 3h4l1.5-3H20"/></symbol>
+            <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></symbol>
+            <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 4.3a2 2 0 0 1 3.4 0l7.3 12.6a2 2 0 0 1-1.7 3H4.7a2 2 0 0 1-1.7-3zM12 9.5v4M12 17h.01"/></symbol>
+            <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+            <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+            <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+            <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+        </svg>
+
+        <a href="#konten" class="sr-only rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50">
+            Lewati ke konten
+        </a>
+
+        <header class="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur">
+            <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+                <a href="#top" class="flex min-h-11 items-center gap-2.5 rounded-lg focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none">
+                    <span class="flex size-10 items-center justify-center rounded-xl bg-brand-700 text-white">
+                        <svg class="icon size-5" aria-hidden="true"><use href="#i-wrench"/></svg>
+                    </span>
+                    <span class="text-lg font-semibold tracking-tight text-ink">CMMS</span>
+                </a>
+
+                <nav aria-label="Bagian halaman" class="hidden items-center gap-1 md:flex">
+                    <a href="#fitur" class="landing-nav-link">Fitur</a>
+                    <a href="#alur" class="landing-nav-link">Alur Kerja</a>
+                    <a href="#peran" class="landing-nav-link">Peran</a>
+                </nav>
+
+                <div class="flex items-center gap-2">
+                    <a href="/login" class="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand-700 px-5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-brand-800 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none active:bg-brand-900 motion-reduce:transition-none">
+                        Masuk
+                    </a>
+
+                    {{/* <details> keeps the phone menu working without JavaScript. */}}
+                    <details class="relative md:hidden" data-menu>
+                        <summary class="flex size-11 cursor-pointer list-none items-center justify-center rounded-lg border border-border bg-surface text-ink hover:bg-subtle focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+                            <svg class="icon size-5" aria-hidden="true"><use href="#i-menu"/></svg>
+                            <span class="sr-only">Menu</span>
+                        </summary>
+                        <nav aria-label="Bagian halaman" class="absolute right-0 mt-2 flex w-52 flex-col gap-1 rounded-xl border border-border bg-surface p-2 shadow-lg">
+                            <a href="#fitur" class="landing-nav-link">Fitur</a>
+                            <a href="#alur" class="landing-nav-link">Alur Kerja</a>
+                            <a href="#peran" class="landing-nav-link">Peran</a>
+                        </nav>
+                    </details>
+                </div>
+            </div>
+        </header>
+
+        <main id="konten" tabindex="-1" class="focus:outline-none">
+            <section aria-labelledby="hero-judul" class="landing-grid overflow-hidden bg-sidebar text-sidebar-ink">
+                <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+                    <div class="min-w-0">
+                        <p class="text-xs font-semibold tracking-[0.16em] text-brand-200 uppercase">Computerized Maintenance Management System</p>
+                        <h1 id="hero-judul" class="mt-4 text-3xl leading-tight font-semibold tracking-tight text-white sm:text-5xl">
+                            Perawatan aset yang tercatat dan terpantau.
+                        </h1>
+                        <p class="mt-5 max-w-lg text-base leading-7 text-sidebar-muted">
+                            CMMS mencatat laporan kerusakan, penugasan teknisi, jadwal perawatan, dan pemakaian suku cadang dalam satu aplikasi.
+                        </p>
+                        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+                            <a href="/login" data-magnetic class="inline-flex min-h-12 items-center justify-center rounded-lg bg-brand-100 px-7 text-sm font-semibold text-brand-900 hover:bg-white focus-visible:ring-2 focus-visible:ring-brand-200 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar focus-visible:outline-none">
+                                Masuk
+                            </a>
+                            <a href="#fitur" class="inline-flex min-h-12 items-center justify-center rounded-lg border border-sidebar-muted/60 px-7 text-sm font-semibold text-sidebar-ink transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-brand-200 focus-visible:outline-none motion-reduce:transition-none">
+                                Lihat Fitur
+                            </a>
+                        </div>
+                    </div>
+
+                    <figure class="min-w-0">
+                        <figcaption class="mb-3 flex justify-center lg:justify-end">
+                            <span class="inline-flex items-center gap-2 rounded-full bg-amber-300 px-3 py-1.5 text-xs font-semibold text-amber-950">
+                                <svg class="icon size-4" aria-hidden="true"><use href="#i-alert"/></svg>
+                                Contoh tampilan, data ilustrasi
+                            </span>
+                        </figcaption>
+                        <p class="sr-only">Gambaran dashboard dengan ringkasan work order dan daftar pekerjaan yang perlu perhatian.</p>
+
+                        {{/* Decorative copy of the admin dashboard: no real data and nothing focusable. */}}
+                        <div aria-hidden="true" data-tilt class="flex overflow-hidden rounded-xl border border-sidebar-border bg-canvas text-ink shadow-2xl select-none">
+                            <div class="hidden w-14 shrink-0 flex-col items-center gap-4 bg-sidebar py-4 text-sidebar-muted sm:flex">
+                                <span class="flex size-8 items-center justify-center rounded-lg bg-brand-100 text-brand-900"><svg class="icon size-4"><use href="#i-wrench"/></svg></span>
+                                <span class="flex size-8 items-center justify-center rounded-lg bg-white/10 text-sidebar-ink"><svg class="icon size-4"><use href="#i-dashboard"/></svg></span>
+                                <svg class="icon size-4"><use href="#i-wrench"/></svg>
+                                <svg class="icon size-4"><use href="#i-calendar"/></svg>
+                                <svg class="icon size-4"><use href="#i-cube"/></svg>
+                                <svg class="icon size-4"><use href="#i-chart"/></svg>
+                            </div>
+                            <div class="min-w-0 flex-1 p-3 sm:p-4">
+                                <p class="text-[0.65rem] font-semibold tracking-[0.16em] text-selected-ink uppercase">Pusat kendali pemeliharaan</p>
+                                <p class="mt-1 text-base font-semibold">Ringkasan pekerjaan</p>
+
+                                <div class="mt-3 grid grid-cols-2 gap-2">
+                                    <div class="rounded-lg border border-l-4 border-border border-l-brand-700 bg-surface p-3">
+                                        <p class="text-xs text-muted">Work order aktif</p>
+                                        <p class="mt-1 text-3xl font-semibold tabular-nums">12</p>
+                                    </div>
+                                    <div class="rounded-lg border border-l-4 border-border border-l-red-600 bg-surface p-3">
+                                        <p class="text-xs text-status-danger">Terlambat</p>
+                                        <p class="mt-1 text-3xl font-semibold text-status-danger tabular-nums">2</p>
+                                    </div>
+                                </div>
+                                <div class="mt-2 grid grid-cols-3 gap-2">
+                                    <div class="rounded-lg border border-border bg-surface p-2">
+                                        <p class="text-[0.65rem] leading-4 text-muted">Selesai bulan ini</p>
+                                        <p class="text-lg font-semibold tabular-nums">18</p>
+                                    </div>
+                                    <div class="rounded-lg border border-border bg-surface p-2">
+                                        <p class="text-[0.65rem] leading-4 text-muted">MTTR bulan ini</p>
+                                        <p class="text-lg font-semibold tabular-nums">4,5 jam</p>
+                                    </div>
+                                    <div class="rounded-lg border border-border bg-surface p-2">
+                                        <p class="text-[0.65rem] leading-4 text-muted">Jadwal PM ≤ 7 hari</p>
+                                        <p class="text-lg font-semibold tabular-nums">3</p>
+                                    </div>
+                                </div>
+
+                                <div class="mt-3 rounded-lg border border-border bg-surface">
+                                    <p class="border-b border-border px-3 py-2 text-sm font-semibold">Perlu perhatian</p>
+                                    <div class="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
+                                        <div class="min-w-0">
+                                            <p class="font-mono text-[0.65rem] text-muted">WO-202612-0014</p>
+                                            <p class="truncate text-xs font-medium">Kompresor tidak mencapai tekanan</p>
+                                        </div>
+                                        <span class="landing-badge bg-red-50 text-red-700 ring-red-200 dark:bg-red-950/60 dark:text-red-200 dark:ring-red-800">Darurat</span>
+                                    </div>
+                                    <div class="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
+                                        <div class="min-w-0">
+                                            <p class="font-mono text-[0.65rem] text-muted">WO-202612-0011</p>
+                                            <p class="truncate text-xs font-medium">Suhu ruang server naik</p>
+                                        </div>
+                                        <span class="landing-badge bg-yellow-50 text-yellow-800 ring-yellow-200 dark:bg-yellow-950/60 dark:text-yellow-200 dark:ring-yellow-800">Dikerjakan</span>
+                                    </div>
+                                    <div class="flex items-center justify-between gap-2 px-3 py-2">
+                                        <div class="min-w-0">
+                                            <p class="font-mono text-[0.65rem] text-muted">WO-202612-0009</p>
+                                            <p class="truncate text-xs font-medium">Lampu area produksi mati</p>
+                                        </div>
+                                        <span class="landing-badge bg-indigo-50 text-indigo-700 ring-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-200 dark:ring-indigo-800">Ditugaskan</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </figure>
+                </div>
+            </section>
+
+            <section id="masalah" aria-labelledby="masalah-judul" class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+                <div data-reveal class="max-w-2xl">
+                    <h2 id="masalah-judul" class="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Masalah yang diselesaikan</h2>
+                    <p class="mt-3 text-muted">Perawatan yang dicatat manual sering membuat informasi penting hilang.</p>
+                </div>
+                <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <li data-reveal>
+                        <div class="landing-card">
+                            <span class="landing-card-icon"><svg class="icon size-5" aria-hidden="true"><use href="#i-inbox"/></svg></span>
+                            <h3 class="mt-4 font-semibold text-ink">Pencatatan manual</h3>
+                            <p class="mt-2 text-sm text-muted">Laporan lewat kertas atau chat mudah tercecer dan statusnya sulit dilacak.</p>
+                        </div>
+                    </li>
+                    <li data-reveal>
+                        <div class="landing-card">
+                            <span class="landing-card-icon"><svg class="icon size-5" aria-hidden="true"><use href="#i-clock"/></svg></span>
+                            <h3 class="mt-4 font-semibold text-ink">Jadwal perawatan terlewat</h3>
+                            <p class="mt-2 text-sm text-muted">Tanpa jadwal yang tercatat, servis rutin baru diingat setelah mesin bermasalah.</p>
+                        </div>
+                    </li>
+                    <li data-reveal>
+                        <div class="landing-card">
+                            <span class="landing-card-icon"><svg class="icon size-5" aria-hidden="true"><use href="#i-cube"/></svg></span>
+                            <h3 class="mt-4 font-semibold text-ink">Riwayat aset sulit dicari</h3>
+                            <p class="mt-2 text-sm text-muted">Catatan perbaikan yang tersebar membuat kerusakan berulang tidak kelihatan.</p>
+                        </div>
+                    </li>
+                    <li data-reveal>
+                        <div class="landing-card">
+                            <span class="landing-card-icon"><svg class="icon size-5" aria-hidden="true"><use href="#i-alert"/></svg></span>
+                            <h3 class="mt-4 font-semibold text-ink">Stok suku cadang tidak terpantau</h3>
+                            <p class="mt-2 text-sm text-muted">Stok habis baru ketahuan saat teknisi sudah membutuhkannya.</p>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+
+            <section id="fitur" aria-labelledby="fitur-judul" class="border-y border-border bg-surface-raised">
+                <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+                    <div data-reveal class="max-w-2xl">
+                        <h2 id="fitur-judul" class="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Fitur</h2>
+                        <p class="mt-3 text-muted">Mencatat, mengerjakan, dan memantau perawatan dari satu aplikasi.</p>
+                    </div>
+                    <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        <li data-reveal>
+                            <div class="landing-card spotlight" data-spotlight>
+                                <span class="landing-card-icon"><svg class="icon size-5" aria-hidden="true"><use href="#i-cube"/></svg></span>
+                                <h3 class="mt-4 font-semibold text-ink">Aset dan lokasi</h3>
+                                <p class="mt-2 text-sm text-muted">Data aset dengan kode, kategori, tingkat kritikalitas, status, dan foto, disusun per gedung, lantai, dan area.</p>
+                            </div>
+                        </li>
+                        <li data-reveal>
+                            <div class="landing-card spotlight" data-spotlight>
+                                <span class="landing-card-icon"><svg class="icon size-5" aria-hidden="true"><use href="#i-wrench"/></svg></span>
+                                <h3 class="mt-4 font-semibold text-ink">Work order</h3>
+                                <p class="mt-2 text-sm text-muted">Nomor tiket otomatis, prioritas, penugasan teknisi, foto bukti, dan riwayat perubahan status.</p>
+                            </div>
+                        </li>
+                        <li data-reveal>
+                            <div class="landing-card spotlight" data-spotlight>
+                                <span class="landing-card-icon"><svg class="icon size-5" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+                                <h3 class="mt-4 font-semibold text-ink">Preventive maintenance</h3>
+                                <p class="mt-2 text-sm text-muted">Jadwal harian, mingguan, bulanan, tahunan, atau tiap beberapa hari dengan checklist. Work order dibuat otomatis saat jatuh tempo.</p>
+                            </div>
+                        </li>
+                        <li data-reveal>
+                            <div class="landing-card spotlight" data-spotlight>
+                                <span class="landing-card-icon"><svg class="icon size-5" aria-hidden="true"><use href="#i-inbox"/></svg></span>
+                                <h3 class="mt-4 font-semibold text-ink">Suku cadang dan peringatan stok</h3>
+                                <p class="mt-2 text-sm text-muted">Pemakaian dicatat per work order, dengan peringatan saat stok menyentuh batas minimum.</p>
+                            </div>
+                        </li>
+                        <li data-reveal>
+                            <div class="landing-card spotlight" data-spotlight>
+                                <span class="landing-card-icon"><svg class="icon size-5" aria-hidden="true"><use href="#i-dashboard"/></svg></span>
+                                <h3 class="mt-4 font-semibold text-ink">Dashboard</h3>
+                                <p class="mt-2 text-sm text-muted">Work order aktif dan terlambat, waktu perbaikan rata-rata (MTTR), jadwal PM terdekat, dan aset yang paling sering rusak.</p>
+                            </div>
+                        </li>
+                        <li data-reveal>
+                            <div class="landing-card spotlight" data-spotlight>
+                                <span class="landing-card-icon"><svg class="icon size-5" aria-hidden="true"><use href="#i-chart"/></svg></span>
+                                <h3 class="mt-4 font-semibold text-ink">Laporan</h3>
+                                <p class="mt-2 text-sm text-muted">Admin menyaring work order berdasarkan tanggal, lokasi, dan jenis, lalu mengunduhnya sebagai CSV.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="alur" aria-labelledby="alur-judul" class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+                <div data-reveal class="max-w-2xl">
+                    <h2 id="alur-judul" class="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Alur kerja</h2>
+                    <p class="mt-3 text-muted">Dari laporan kerusakan sampai work order selesai.</p>
+                </div>
+                <ol class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <li data-reveal>
+                        <div class="landing-card">
+                            <p class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-mono text-sm font-semibold text-muted">01</span>
+                                <span class="landing-badge bg-blue-50 text-blue-700 ring-blue-200 dark:bg-blue-950/60 dark:text-blue-200 dark:ring-blue-800">Terbuka</span>
+                            </p>
+                            <h3 class="mt-4 font-semibold text-ink">Laporkan kerusakan</h3>
+                            <p class="mt-1 text-xs font-semibold text-selected-ink">Pelapor atau Admin</p>
+                            <p class="mt-2 text-sm text-muted">Pilih aset atau lokasi, jelaskan masalahnya, dan lampirkan foto.</p>
+                        </div>
+                    </li>
+                    <li data-reveal>
+                        <div class="landing-card">
+                            <p class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-mono text-sm font-semibold text-muted">02</span>
+                                <span class="landing-badge bg-indigo-50 text-indigo-700 ring-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-200 dark:ring-indigo-800">Ditugaskan</span>
+                            </p>
+                            <h3 class="mt-4 font-semibold text-ink">Tugaskan teknisi</h3>
+                            <p class="mt-1 text-xs font-semibold text-selected-ink">Admin</p>
+                            <p class="mt-2 text-sm text-muted">Admin memilih teknisi serta mengatur prioritas dan tenggat.</p>
+                        </div>
+                    </li>
+                    <li data-reveal>
+                        <div class="landing-card">
+                            <p class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-mono text-sm font-semibold text-muted">03</span>
+                                <span class="landing-badge bg-yellow-50 text-yellow-800 ring-yellow-200 dark:bg-yellow-950/60 dark:text-yellow-200 dark:ring-yellow-800">Dikerjakan</span>
+                            </p>
+                            <h3 class="mt-4 font-semibold text-ink">Kerjakan</h3>
+                            <p class="mt-1 text-xs font-semibold text-selected-ink">Teknisi</p>
+                            <p class="mt-2 text-sm text-muted">Teknisi memulai pekerjaan dan mencatat suku cadang. Pekerjaan bisa ditunda lalu dilanjutkan.</p>
+                        </div>
+                    </li>
+                    <li data-reveal>
+                        <div class="landing-card">
+                            <p class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-mono text-sm font-semibold text-muted">04</span>
+                                <span class="landing-badge bg-green-50 text-green-800 ring-green-200 dark:bg-green-950/60 dark:text-green-200 dark:ring-green-800">Selesai</span>
+                            </p>
+                            <h3 class="mt-4 font-semibold text-ink">Selesaikan</h3>
+                            <p class="mt-1 text-xs font-semibold text-selected-ink">Teknisi atau Admin</p>
+                            <p class="mt-2 text-sm text-muted">Catatan penyelesaian wajib diisi dan tersimpan di riwayat work order.</p>
+                        </div>
+                    </li>
+                </ol>
+                <p data-reveal class="mt-6 text-sm text-muted">
+                    Work order dari jadwal preventive maintenance mengikuti alur yang sama. Pelapor dapat membatalkan laporannya selama masih Terbuka, dan Admin dapat membatalkan work order yang belum selesai.
+                </p>
+            </section>
+
+            <section id="peran" aria-labelledby="peran-judul" class="border-y border-border bg-surface-raised">
+                <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+                    <div data-reveal class="max-w-2xl">
+                        <h2 id="peran-judul" class="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Peran pengguna</h2>
+                        <p class="mt-3 text-muted">Setiap peran hanya melihat dan mengubah data yang menjadi tugasnya.</p>
+                    </div>
+                    <ul class="mt-8 grid gap-4 lg:grid-cols-3">
+                        <li data-reveal>
+                            <div class="landing-card" data-tilt>
+                                <h3 class="text-lg font-semibold text-ink">Admin</h3>
+                                <ul class="mt-4 flex flex-col gap-3 text-sm text-muted">
+                                    <li class="flex gap-2"><svg class="icon mt-0.5 size-4 shrink-0 text-selected-ink" aria-hidden="true"><use href="#i-check"/></svg>Mengelola pengguna, lokasi, aset, dan suku cadang</li>
+                                    <li class="flex gap-2"><svg class="icon mt-0.5 size-4 shrink-0 text-selected-ink" aria-hidden="true"><use href="#i-check"/></svg>Menugaskan dan mengatur work order</li>
+                                    <li class="flex gap-2"><svg class="icon mt-0.5 size-4 shrink-0 text-selected-ink" aria-hidden="true"><use href="#i-check"/></svg>Menyusun jadwal preventive maintenance</li>
+                                    <li class="flex gap-2"><svg class="icon mt-0.5 size-4 shrink-0 text-selected-ink" aria-hidden="true"><use href="#i-check"/></svg>Melihat laporan dan mengunduh CSV</li>
+                                </ul>
+                            </div>
+                        </li>
+                        <li data-reveal>
+                            <div class="landing-card" data-tilt>
+                                <h3 class="text-lg font-semibold text-ink">Teknisi</h3>
+                                <ul class="mt-4 flex flex-col gap-3 text-sm text-muted">
+                                    <li class="flex gap-2"><svg class="icon mt-0.5 size-4 shrink-0 text-selected-ink" aria-hidden="true"><use href="#i-check"/></svg>Mengerjakan work order yang ditugaskan</li>
+                                    <li class="flex gap-2"><svg class="icon mt-0.5 size-4 shrink-0 text-selected-ink" aria-hidden="true"><use href="#i-check"/></svg>Mencatat pemakaian suku cadang dan foto hasil</li>
+                                    <li class="flex gap-2"><svg class="icon mt-0.5 size-4 shrink-0 text-selected-ink" aria-hidden="true"><use href="#i-check"/></svg>Melihat jadwal PM yang ditugaskan</li>
+                                    <li class="flex gap-2"><svg class="icon mt-0.5 size-4 shrink-0 text-selected-ink" aria-hidden="true"><use href="#i-check"/></svg>Melihat data aset, lokasi, dan stok</li>
+                                </ul>
+                            </div>
+                        </li>
+                        <li data-reveal>
+                            <div class="landing-card" data-tilt>
+                                <h3 class="text-lg font-semibold text-ink">Pelapor</h3>
+                                <ul class="mt-4 flex flex-col gap-3 text-sm text-muted">
+                                    <li class="flex gap-2"><svg class="icon mt-0.5 size-4 shrink-0 text-selected-ink" aria-hidden="true"><use href="#i-check"/></svg>Membuat laporan kerusakan dengan foto</li>
+                                    <li class="flex gap-2"><svg class="icon mt-0.5 size-4 shrink-0 text-selected-ink" aria-hidden="true"><use href="#i-check"/></svg>Memantau status laporannya sendiri</li>
+                                    <li class="flex gap-2"><svg class="icon mt-0.5 size-4 shrink-0 text-selected-ink" aria-hidden="true"><use href="#i-check"/></svg>Membatalkan laporan yang masih Terbuka</li>
+                                    <li class="flex gap-2"><svg class="icon mt-0.5 size-4 shrink-0 text-selected-ink" aria-hidden="true"><use href="#i-check"/></svg>Melihat data dasar aset dan lokasi</li>
+                                </ul>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <section aria-labelledby="masuk-judul" class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+                <div data-reveal>
+                    <div class="landing-grid flex flex-col items-center rounded-xl bg-sidebar px-6 py-12 text-center text-sidebar-ink">
+                        <h2 id="masuk-judul" class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Sudah punya akun?</h2>
+                        <p class="mt-3 max-w-xl text-sidebar-muted">Masuk untuk melihat work order dan jadwal perawatan Anda. Akun dibuat oleh Admin.</p>
+                        <a href="/login" data-magnetic class="mt-7 inline-flex min-h-12 items-center justify-center rounded-lg bg-brand-100 px-8 text-sm font-semibold text-brand-900 hover:bg-white focus-visible:ring-2 focus-visible:ring-brand-200 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar focus-visible:outline-none">
+                            Masuk
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="border-t border-border bg-surface">
+            <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 pb-24 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:pb-8">
+                <p><span class="font-semibold text-ink">CMMS</span> · Proyek tugas Praktik Kerja Lapangan (PKL)</p>
+                <nav aria-label="Tautan bawah" class="flex flex-wrap gap-1 sm:mr-14">
+                    <a href="#fitur" class="landing-nav-link">Fitur</a>
+                    <a href="#alur" class="landing-nav-link">Alur Kerja</a>
+                    <a href="#peran" class="landing-nav-link">Peran</a>
+                    <a href="/login" class="landing-nav-link">Masuk</a>
+                </nav>
+            </div>
+        </footer>
+
+        <a href="#top" data-back-to-top class="fixed right-4 bottom-4 z-40 flex size-12 items-center justify-center rounded-full border border-border bg-surface text-ink shadow-lg hover:bg-subtle focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none">
+            <svg class="icon size-5" aria-hidden="true"><use href="#i-up"/></svg>
+            <span class="sr-only">Kembali ke atas</span>
+        </a>
+    </body>
+</html>

@@ -21,8 +21,24 @@ func TestStarterRootRedirectsSignedInUserToDashboard(t *testing.T) {
 	client.ActingAs(&user).Get("/").AssertRedirect("/dashboard")
 }
 
-func TestStarterRootRedirectsGuestToLogin(t *testing.T) {
+func TestStarterRootShowsLandingPageToGuest(t *testing.T) {
 	client := tests.New(t)
 
-	client.Get("/").AssertRedirect("/login")
+	client.Get("/").AssertOK().AssertViewIs("landing").
+		AssertSee("Perawatan aset yang tercatat dan terpantau.").
+		AssertSee(`href="/login"`)
+}
+
+// "/" and the dashboard must not send a visitor back and forth.
+func TestStarterRootAfterSignInAndSignOut(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User.State(factories.AsRequester))
+
+	client.Post("/login", loginForm(user.Email, "password")).AssertRedirect("/dashboard")
+	client.Get("/").AssertRedirect("/dashboard")
+	client.Get("/dashboard").AssertOK()
+
+	client.Post("/logout", nil).AssertRedirect("/login").AssertGuest()
+	client.Get("/login").AssertOK()
+	client.Get("/").AssertOK().AssertViewIs("landing")
 }

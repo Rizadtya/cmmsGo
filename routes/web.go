@@ -31,12 +31,13 @@ import (
 
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
+		// Guests get the landing page; signed-in users go to the dashboard.
+		route.View("/", "landing", nil).Name("home")
 		route.Get("/login", sessions.Create).Name("login")
 		route.Post("/login", sessions.Store).Name("login.store")
 	})
 
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
-		route.Get("/", func(*web.Request) *web.Response { return web.RedirectRoute("dashboard") })
 		route.Post("/logout", sessions.Destroy).Name("logout")
 		route.Get("/dashboard", dashboard.Show).Name("dashboard")
 		route.Get("/password", passwords.Edit).Name("password.edit")

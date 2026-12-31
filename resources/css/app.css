@@ -3,6 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @source '../js';
+@source '../views';
 
 @source not '../../storage';
 
@@ -322,5 +323,138 @@
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
+    }
+}
+
+/* Landing page (resources/views/landing.html). Effects are driven by resources/js/landing.ts. */
+@layer components {
+    .landing section[id] {
+        scroll-margin-top: 4rem;
+    }
+
+    .landing .icon {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .landing-grid {
+        background-image:
+            linear-gradient(rgb(153 246 228 / 0.07) 1px, transparent 1px),
+            linear-gradient(90deg, rgb(153 246 228 / 0.07) 1px, transparent 1px);
+        background-size: 32px 32px;
+    }
+
+    .landing-nav-link {
+        @apply inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-muted hover:bg-subtle hover:text-ink focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none;
+    }
+
+    .landing-badge {
+        @apply inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset;
+    }
+
+    .landing-card {
+        @apply h-full rounded-xl border border-border bg-surface p-5 shadow-xs hover:border-brand-600 hover:shadow-md;
+        transition:
+            border-color 150ms ease-out,
+            box-shadow 150ms ease-out,
+            transform 150ms ease-out;
+    }
+
+    .landing-card-icon {
+        @apply flex size-10 items-center justify-center rounded-lg bg-selected text-selected-ink;
+    }
+
+    .spotlight {
+        position: relative;
+    }
+
+    .spotlight::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        opacity: 0;
+        background: radial-gradient(
+            220px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+            color-mix(in srgb, var(--app-brand) 16%, transparent),
+            transparent 70%
+        );
+        transition: opacity 200ms ease-out;
+    }
+
+    .spotlight[data-active]::before {
+        opacity: 1;
+    }
+
+    .landing [data-tilt] {
+        transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+        transition:
+            border-color 150ms ease-out,
+            box-shadow 150ms ease-out,
+            transform 150ms ease-out;
+    }
+
+    .landing [data-magnetic] {
+        translate: var(--magnet-x, 0px) var(--magnet-y, 0px);
+        transition:
+            translate 150ms ease-out,
+            background-color 150ms ease-out;
+    }
+
+    .landing [data-reveal] {
+        transition:
+            opacity 500ms ease-out,
+            translate 500ms ease-out;
+    }
+
+    .landing [data-reveal].reveal-pending {
+        opacity: 0;
+        translate: 0 1rem;
+    }
+
+    .landing [data-back-to-top] {
+        transition:
+            opacity 200ms ease-out,
+            visibility 200ms;
+    }
+
+    .landing [data-back-to-top][data-hidden] {
+        opacity: 0;
+        visibility: hidden;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        html.landing {
+            scroll-behavior: smooth;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .landing *,
+        .landing *::before {
+            transition: none !important;
+        }
+
+        .landing [data-tilt],
+        .landing [data-magnetic] {
+            transform: none;
+            translate: none;
+        }
+
+        .landing [data-reveal].reveal-pending {
+            opacity: 1;
+            translate: none;
+        }
+    }
+
+    @media print {
+        .landing [data-reveal].reveal-pending {
+            opacity: 1;
+            translate: none;
+        }
     }
 }

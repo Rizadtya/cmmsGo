@@ -29,7 +29,6 @@ type protectedRoute struct {
 // protectedRoutes lists every route behind auth.Authenticate in routes/web.go.
 // Add new protected routes here as they are registered.
 var protectedRoutes = []protectedRoute{
-	{"GET", "/"},
 	{"GET", "/dashboard"},
 	{"POST", "/logout"},
 	{"GET", "/password"},
